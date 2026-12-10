@@ -1,19 +1,29 @@
+
 # Python environment
 .venv/
 __pycache__/
 *.pyc
-.vscode/
-.ipynb_checkpoints/
+DataSet/
+outputs/
+*.zip
 
-# Source data and generated assets
+# Original dataset
+DataSet/07012018/
+
+# Generated results
+outputs/
+
+# Local files
+.vscode/
+*.log
+.ipynb_checkpoints/
 DataSet/
 outputs/
 output/
-cache/
-*.zip
-
-# Trained checkpoints and local logs
+.venv/
+__pycache__/
+.vscode/
+*.pyc
 *.pth
 *.pt
-*.ckpt
-*.log
+*.zip
