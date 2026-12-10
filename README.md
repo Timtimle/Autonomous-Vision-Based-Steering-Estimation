@@ -1,7 +1,5 @@
 # Autonomous Vision-Based Steering Angle Estimation
 
-*Digital Image Processing · Ho Chi Minh City University of Technology and Education*
-
 This study estimates a continuous steering angle from a single forward-facing road image. A compact convolutional neural network (CNN) uses a cropped road region as input. On one validation segment, weighting the training loss reduced mean absolute error (MAE) from 6.8524 to 6.5288 across three seeds. A constant prediction equal to the training median achieved a lower MAE of 6.0658.
 
 ## Research objective and preprocessing
