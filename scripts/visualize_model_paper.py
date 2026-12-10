@@ -22,27 +22,36 @@ arch = [
     to_head("../PlotNeuralNet"),
     to_cor(),
     to_begin(),
-    to_Conv("input", 66, 3, to="(0,0,0)", width=1.4, height=36, depth=24, caption="Input"),
-    to_Conv("conv1", 33, 16, offset="(2.8,0,0)", to="(input-east)", width=2, height=30, depth=20, caption="Conv1"),
+
+    # Hide default tiny numbers by using empty labels
+    to_Conv("input", "", "", to="(0,0,0)", width=1.4, height=36, depth=24, caption=" "),
+    to_Conv("conv1", "", "", offset="(3.2,0,0)", to="(input-east)", width=2.0, height=30, depth=20, caption=" "),
     to_connection("input", "conv1"),
-    to_Conv("conv2", 17, 32, offset="(2.8,0,0)", to="(conv1-east)", width=2.7, height=24, depth=16, caption="Conv2"),
+
+    to_Conv("conv2", "", "", offset="(3.2,0,0)", to="(conv1-east)", width=2.6, height=24, depth=16, caption=" "),
     to_connection("conv1", "conv2"),
-    to_Conv("conv3", 9, 64, offset="(2.8,0,0)", to="(conv2-east)", width=3.5, height=18, depth=12, caption="Conv3"),
+
+    to_Conv("conv3", "", "", offset="(3.2,0,0)", to="(conv2-east)", width=3.2, height=18, depth=12, caption=" "),
     to_connection("conv2", "conv3"),
-    to_Pool("pool", offset="(2.8,0,0)", to="(conv3-east)", width=1.6, height=11, depth=8, caption="AvgPool"),
+
+    to_Pool("pool", offset="(3.2,0,0)", to="(conv3-east)", width=1.5, height=11, depth=8, caption=" "),
     to_connection("conv3", "pool"),
-    to_Conv("fc", 1, 64, offset="(3.2,0,0)", to="(pool-east)", width=2.4, height=9, depth=8, caption="Flatten+FC"),
+
+    to_Conv("fc", "", "", offset="(3.6,0,0)", to="(pool-east)", width=2.2, height=9, depth=8, caption=" "),
     to_connection("pool", "fc"),
-    to_Conv("angle", 1, 1, offset="(3,0,0)", to="(fc-east)", width=1.2, height=7, depth=6, caption="Angle"),
+
+    to_Conv("angle", "", "", offset="(3.2,0,0)", to="(fc-east)", width=1.1, height=7, depth=6, caption=" "),
     to_connection("fc", "angle"),
-    # Tensor shapes under each block for a paper-ready annotated diagram.
-    r"\node[font=\scriptsize] at ([yshift=-55pt]input-south) {$3\times66\times200$};",
-    r"\node[font=\scriptsize] at ([yshift=-55pt]conv1-south) {$16\times33\times100$};",
-    r"\node[font=\scriptsize] at ([yshift=-55pt]conv2-south) {$32\times17\times50$};",
-    r"\node[font=\scriptsize] at ([yshift=-55pt]conv3-south) {$64\times9\times25$};",
-    r"\node[font=\scriptsize] at ([yshift=-55pt]pool-south) {$64\times3\times10$};",
-    r"\node[font=\scriptsize] at ([yshift=-55pt]fc-south) {$1920\to64$};",
-    r"\node[font=\scriptsize] at ([yshift=-55pt]angle-south) {$1$};",
+
+    # Clean labels below each block
+    r"\node[align=center,font=\small] at ([yshift=-45pt]input-south) {Input\\$3\times66\times200$};",
+    r"\node[align=center,font=\small] at ([yshift=-45pt]conv1-south) {Conv1\\$16\times33\times100$};",
+    r"\node[align=center,font=\small] at ([yshift=-45pt]conv2-south) {Conv2\\$32\times17\times50$};",
+    r"\node[align=center,font=\small] at ([yshift=-45pt]conv3-south) {Conv3\\$64\times9\times25$};",
+    r"\node[align=center,font=\small] at ([yshift=-45pt]pool-south) {AvgPool\\$64\times3\times10$};",
+    r"\node[align=center,font=\small] at ([yshift=-45pt]fc-south) {Flatten + FC\\$1920 \rightarrow 64$};",
+    r"\node[align=center,font=\small] at ([yshift=-45pt]angle-south) {Output\\$1$};",
+
     to_end(),
 ]
 
@@ -52,13 +61,16 @@ print(f"Saved: {tex_path}")
 
 if shutil.which("pdflatex"):
     subprocess.run(
-        ["pdflatex", "-interaction=nonstopmode", "-halt-on-error",
-         "-output-directory", str(OUTPUT), str(tex_path)],
+        [
+            "pdflatex",
+            "-interaction=nonstopmode",
+            "-halt-on-error",
+            "-output-directory", str(OUTPUT),
+            str(tex_path),
+        ],
         cwd=ROOT,
         check=True,
     )
     print(f"Saved: {OUTPUT / 'cnn_architecture.pdf'}")
 else:
-    print("Install MiKTeX and run this script again to generate a vector PDF.")
-
-print("Layer shapes: 3x66x200 -> 16x33x100 -> 32x17x50 -> 64x9x25 -> 64x3x10 -> 1920 -> 64 -> 1")
+    print("Install MiKTeX and run again.")

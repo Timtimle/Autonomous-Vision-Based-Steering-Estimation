@@ -1,0 +1,150 @@
+
+\documentclass[border=8pt, multi, tikz]{standalone} 
+\usepackage{import}
+\subimport{../PlotNeuralNet/layers/}{init}
+\usetikzlibrary{positioning}
+\usetikzlibrary{3d} %for including external image 
+
+
+\def\ConvColor{rgb:yellow,5;red,2.5;white,5}
+\def\ConvReluColor{rgb:yellow,5;red,5;white,5}
+\def\PoolColor{rgb:red,1;black,0.3}
+\def\UnpoolColor{rgb:blue,2;green,1;black,0.3}
+\def\FcColor{rgb:blue,5;red,2.5;white,5}
+\def\FcReluColor{rgb:blue,5;red,5;white,4}
+\def\SoftmaxColor{rgb:magenta,5;black,7}   
+\def\SumColor{rgb:blue,5;green,15}
+
+
+\newcommand{\copymidarrow}{\tikz \draw[-Stealth,line width=0.8mm,draw={rgb:blue,4;red,1;green,1;black,3}] (-0.3,0) -- ++(0.3,0);}
+
+\begin{document}
+\begin{tikzpicture}
+\tikzstyle{connection}=[ultra thick,every node/.style={sloped,allow upside down},draw=\edgecolor,opacity=0.7]
+\tikzstyle{copyconnection}=[ultra thick,every node/.style={sloped,allow upside down},draw={rgb:blue,4;red,1;green,1;black,3},opacity=0.7]
+
+
+\pic[shift={(0,0,0)}] at (0,0,0) 
+    {Box={
+        name=input,
+        caption= ,
+        xlabel={{, }},
+        zlabel=,
+        fill=\ConvColor,
+        height=36,
+        width=1.4,
+        depth=24
+        }
+    };
+
+
+\pic[shift={(3.2,0,0)}] at (input-east) 
+    {Box={
+        name=conv1,
+        caption= ,
+        xlabel={{, }},
+        zlabel=,
+        fill=\ConvColor,
+        height=30,
+        width=2.0,
+        depth=20
+        }
+    };
+
+
+\draw [connection]  (input-east)    -- node {\midarrow} (conv1-west);
+
+
+\pic[shift={(3.2,0,0)}] at (conv1-east) 
+    {Box={
+        name=conv2,
+        caption= ,
+        xlabel={{, }},
+        zlabel=,
+        fill=\ConvColor,
+        height=24,
+        width=2.6,
+        depth=16
+        }
+    };
+
+
+\draw [connection]  (conv1-east)    -- node {\midarrow} (conv2-west);
+
+
+\pic[shift={(3.2,0,0)}] at (conv2-east) 
+    {Box={
+        name=conv3,
+        caption= ,
+        xlabel={{, }},
+        zlabel=,
+        fill=\ConvColor,
+        height=18,
+        width=3.2,
+        depth=12
+        }
+    };
+
+
+\draw [connection]  (conv2-east)    -- node {\midarrow} (conv3-west);
+
+
+\pic[shift={ (3.2,0,0) }] at (conv3-east) 
+    {Box={
+        name=pool,
+        caption= ,
+        fill=\PoolColor,
+        opacity=0.5,
+        height=11,
+        width=1.5,
+        depth=8
+        }
+    };
+
+
+\draw [connection]  (conv3-east)    -- node {\midarrow} (pool-west);
+
+
+\pic[shift={(3.6,0,0)}] at (pool-east) 
+    {Box={
+        name=fc,
+        caption= ,
+        xlabel={{, }},
+        zlabel=,
+        fill=\ConvColor,
+        height=9,
+        width=2.2,
+        depth=8
+        }
+    };
+
+
+\draw [connection]  (pool-east)    -- node {\midarrow} (fc-west);
+
+
+\pic[shift={(3.2,0,0)}] at (fc-east) 
+    {Box={
+        name=angle,
+        caption= ,
+        xlabel={{, }},
+        zlabel=,
+        fill=\ConvColor,
+        height=7,
+        width=1.1,
+        depth=6
+        }
+    };
+
+
+\draw [connection]  (fc-east)    -- node {\midarrow} (angle-west);
+
+\node[align=center,font=\small] at ([yshift=-45pt]input-south) {Input\\$3\times66\times200$};
+\node[align=center,font=\small] at ([yshift=-45pt]conv1-south) {Conv1\\$16\times33\times100$};
+\node[align=center,font=\small] at ([yshift=-45pt]conv2-south) {Conv2\\$32\times17\times50$};
+\node[align=center,font=\small] at ([yshift=-45pt]conv3-south) {Conv3\\$64\times9\times25$};
+\node[align=center,font=\small] at ([yshift=-45pt]pool-south) {AvgPool\\$64\times3\times10$};
+\node[align=center,font=\small] at ([yshift=-45pt]fc-south) {Flatten + FC\\$1920 \rightarrow 64$};
+\node[align=center,font=\small] at ([yshift=-45pt]angle-south) {Output\\$1$};
+
+\end{tikzpicture}
+\end{document}
