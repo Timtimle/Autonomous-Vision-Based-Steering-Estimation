@@ -1,73 +1,54 @@
 # Methodology
 
-This document records the current experimental setup for camera-based steering-angle regression. The reported numbers are **preliminary** and are not final test-set results.
+## Data and metric
 
-## 1. Dataset and partitioning
+The `07012018` sequence pairs numbered JPEGs with a steering label and timestamp. The split script reads 63,825 nonempty records, sorts on the timestamp field as text, and computes boundaries as `int(0.70 * n)` and `int(0.85 * n)`. It assigns the first 44,677 rows to training, skips 100 rows, assigns 9,474 rows to validation, skips another 100, then assigns the last 9,474 rows to test. [Data source](https://github.com/SullyChen/driving-datasets#07012018-dataset) · [Split script](../scripts/split_data.py) · [Committed manifests](../outputs/split/)
 
-The [SullyChen driving dataset](https://github.com/SullyChen/driving-datasets) contains 63,825 labeled frames in the selected `07012018` sequence. Image records are ordered by timestamp and assigned to non-overlapping chronological partitions:
+Validation MAE is the arithmetic mean of the absolute difference between the prediction and the target over all 9,474 validation frames. Errors use the original dataset label scale. The steering unit has yet to be independently verified.
 
-| Partition | Frames |
-| --- | ---: |
-| Training | 44,677 |
-| Validation | 9,474 |
-| Test | 9,474 |
+## Image formation and optional filters
 
-A gap of 100 frames is excluded at each split boundary to reduce dependence between neighboring frames. Chronological partitioning does not, by itself, eliminate all temporal or scene similarity.
+For a frame of height `H`, the loader keeps rows `int(0.25 * H)` through `H - 1`. It uses OpenCV area interpolation to resize the crop to 200 pixels wide by 66 high, converts BGR to RGB, transposes to channels first and divides the float32 values by 255. [ROI implementation](../src/dip/roi.py) · [Dataset loader](../src/dataset.py) · [Pipeline diagram source](figures/preprocessing_pipeline.tex)
 
-The steering-label unit is **not yet independently verified**; errors are therefore reported in dataset label units, not assumed degrees.
+The following defaults belong to the standalone filter functions. The training loader calls only the crop-and-resize function. [Preprocessing implementation](../src/dip/preprocess.py)
 
-## 2. Image preprocessing
+| Operation | Implementation |
+| :--- | :--- |
+| Gamma correction | Scale each intensity to [0, 1], raise to the power 0.7 and rescale to an 8-bit value. |
+| Gaussian filtering | Convolve with a normalized 5 × 5 Gaussian kernel with σ = 1.0. |
+| Unsharp masking | Add the difference between the image and its Gaussian blur to the original. The default gain is 1.0 and the blur uses a 3 × 3 kernel with σ = 0.8. Clip the output to [0, 255]. |
 
-For an input image `I` of height `H`, the baseline road region is:
+## Network specification
 
-```text
-ROI(I) = I[int(0.25 * H):H, :]
+Spatial tensor shapes below follow channels × height × width. [PyTorch model](../src/model.py) · [Original architecture PDF](../outputs/cnn_architecture.pdf) · [PlotNeuralNet source generator](../scripts/visualize_model_paper.py)
+
+| Layer | Kernel, stride, padding | Output shape |
+| :--- | :--- | :--- |
+| RGB input | — | 3 × 66 × 200 |
+| Convolution + ReLU | 5 × 5, 2, 2 | 16 × 33 × 100 |
+| Convolution + ReLU | 5 × 5, 2, 2 | 32 × 17 × 50 |
+| Convolution + ReLU | 3 × 3, 2, 1 | 64 × 9 × 25 |
+| Adaptive average pooling | Target 3 × 10 | 64 × 3 × 10 |
+| Flatten | — | 1,920 |
+| Linear + ReLU | — | 64 |
+| Linear | — | 1 |
+
+## Training and evaluation
+
+The local trainer uses shuffled training batches of 32, Adam at 0.001 and MSE loss for one epoch. It evaluates the full validation partition with gradients disabled, reports training MSE and validation MAE, and saves the best validation checkpoint for that invocation. The initial local run recorded a training MSE of 747.0706 and a validation MAE of 7.8676. [Local trainer](../scripts/train.py)
+
+The historical Kaggle comparison used the baseline preprocessing, cached tensors and 20 epochs for each loss and seed. The weighted runs halved the relative weight for targets with magnitude at least 10, with approximate mean-weight normalization. The reported value for each run is its lowest epoch-level validation MAE. The three-seed mean gives equal weight to each run. A separate exploratory L1 run at seed 42 recorded 7.2848 validation MAE. [Three-seed comparison](../README.md#preliminary-validation-results)
+
+Two constant predictors provide context. The training median of 1.51 gives validation MAE 6.0658. A constant zero gives 6.1729. Mean absolute target magnitude is 15.0691 on training and 6.1729 on validation. Scores from checkpoint selection on this segment cannot establish performance on a new drive.
+
+## Figure reproduction
+
+From the repository root, the following commands rebuild the two diagram PNGs with pdfLaTeX and Poppler. The preprocessing document uses the LaTeX standalone class, Latin Modern fonts and TikZ. The architecture command reads the project's committed PDF directly.
+
+```bash
+pdflatex -interaction=nonstopmode -halt-on-error -output-directory=outputs docs/figures/preprocessing_pipeline.tex
+pdftoppm -png -singlefile -r 320 -aa yes -aaVector yes outputs/preprocessing_pipeline.pdf docs/figures/preprocessing_pipeline
+pdftoppm -png -singlefile -r 320 -aa yes -aaVector yes outputs/cnn_architecture.pdf docs/figures/cnn_architecture
 ```
 
-The cropped image is resized to **200 × 66 pixels** using area interpolation, then represented as a `float32` RGB tensor with shape `3 × 66 × 200` and pixel values normalized to `[0, 1]`.
-
-The following operations are implemented for controlled, **separate** ablations:
-
-- **Gamma correction:** `I_out = 255 * (I_in / 255)^gamma`.
-- **Gaussian filtering:** convolution with a Gaussian kernel to smooth spatial variations.
-- **Unsharp masking:** `I_out = I + amount * (I - Gaussian(I))` to emphasize details.
-
-None of these optional filters is applied to the baseline experiment unless explicitly enabled. Data preprocessing is kept consistent across the training and evaluation partitions.
-
-[Preprocessing pipeline — Overleaf/TikZ source](figures/preprocessing_pipeline.tex)
-
-## 3. Network architecture
-
-The `SteeringCNN` regression network is:
-
-| Layer | Output tensor |
-| --- | --- |
-| RGB input | `3 × 66 × 200` |
-| Conv2d(3, 16, kernel=5, stride=2, padding=2) + ReLU | `16 × 33 × 100` |
-| Conv2d(16, 32, kernel=5, stride=2, padding=2) + ReLU | `32 × 17 × 50` |
-| Conv2d(32, 64, kernel=3, stride=2, padding=1) + ReLU | `64 × 9 × 25` |
-| AdaptiveAvgPool2d((3, 10)) | `64 × 3 × 10` |
-| Flatten | `1920` |
-| Linear(1920, 64) + ReLU | `64` |
-| Linear(64, 1) | `1` |
-
-The project's original 3D CNN diagram is generated by [`scripts/visualize_model_paper.py`](../scripts/visualize_model_paper.py) and saved locally as `outputs/cnn_architecture.pdf`. The exact exported figure will be added when provided.
-
-## 4. Optimization and evaluation
-
-- **Objective:** supervised regression of the steering-angle label.
-- **Optimizer:** Adam, learning rate `0.001`.
-- **Batch size:** `32`.
-- **Training loss:** mean squared error, `MSE = mean((y_hat - y)^2)`.
-- **Model selection:** lowest validation mean absolute error, `MAE = mean(abs(y_hat - y))`.
-- **Final evaluation:** held-out test set, after model selection.
-
-**Preliminary single-epoch local run:** training MSE = **747.0706**, validation MAE = **7.8676**. The constant-zero prediction has validation MAE = **6.1729**, so this first checkpoint **does not outperform** that reference. The initial abnormally low MAE seen during development was traced to a missing validation iteration and is excluded.
-
-The Kaggle multi-epoch experiment is underway; its results are not presented as completed evidence.
-
-## 5. Runtime note
-
-The original image loader decodes and preprocesses source JPEG images for each epoch. The Kaggle workflow is being tested with a cache of the **same preprocessed `float32` tensors**, avoiding repeated JPEG decoding. The cache is an I/O optimization, not an architectural modification. Actual speed and equivalence checks should be recorded alongside future results.
-
-The dataset, cached tensors, trained weights, and large generated outputs are not stored in this repository.
+To compile the [original architecture LaTeX](../outputs/cnn_architecture.tex), its relative import expects a sibling checkout named `PlotNeuralNet`. Run pdfLaTeX from the steering repository root. The DIP plate places four decoded 200 × 66 JPEGs in a two-by-two grid. Each panel uses fourfold nearest-neighbor enlargement in both dimensions. [Original project outputs](../outputs/)
