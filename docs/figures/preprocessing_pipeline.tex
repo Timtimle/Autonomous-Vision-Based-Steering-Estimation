@@ -1,33 +1,55 @@
-% Compile with pdfLaTeX on Overleaf.
-\documentclass[tikz,border=8pt]{standalone}
+% Compile with pdfLaTeX. The README's Overleaf link imports the three image assets.
+\documentclass[tikz,border=4mm]{standalone}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{amsmath}
-\usetikzlibrary{positioning,arrows.meta}
-\definecolor{ink}{HTML}{273644}
-\definecolor{outline}{HTML}{8297A7}
-\definecolor{panel}{HTML}{F4F7F9}
-\definecolor{accent}{HTML}{E5EEF1}
+\usepackage{lmodern,amsmath,graphicx}
+\usetikzlibrary{arrows.meta}
+\graphicspath{{docs/figures/preprocessing/}{preprocessing/}{./}}
+\definecolor{ink}{HTML}{172C36}
+\definecolor{muted}{HTML}{3D5662}
+\definecolor{accent}{HTML}{166964}
 \begin{document}
-\begin{tikzpicture}[
-    font=\sffamily\small,
-    block/.style={draw=outline,rounded corners=2pt,fill=panel,minimum width=29mm,minimum height=17mm,align=center,inner sep=3pt},
-    net/.style={block,fill=accent},
-    flow/.style={-{Latex[length=2.5mm]},draw=ink,line width=.8pt},
-    node distance=7mm,
-    every node/.style={text=ink}
-]
-\node[block] (camera) {\textbf{Camera frame}\\Raw road image};
-\node[block,right=of camera] (roi) {\textbf{Road ROI}\\Crop top 25\%};
-\node[block,right=of roi] (resize) {\textbf{Resize}\\$200\times66$};
-\node[block,right=of resize] (tensor) {\textbf{RGB tensor}\\$3\times66\times200$};
-\node[net,right=of tensor] (cnn) {\textbf{SteeringCNN}\\Feature extraction};
-\node[net,right=of cnn] (angle) {\textbf{Regression}\\Steering angle $\hat y$};
-\draw[flow] (camera) -- (roi);
-\draw[flow] (roi) -- (resize);
-\draw[flow] (resize) -- (tensor);
-\draw[flow] (tensor) -- (cnn);
-\draw[flow] (cnn) -- (angle);
-\node[anchor=north west,font=\sffamily\footnotesize,text=ink] at ([yshift=-10mm]camera.south west) {\textbf{Baseline:} ROI + resize \quad\textbar\quad \textbf{Separate ablations:} Gamma correction, Gaussian filtering, unsharp masking};
+\begin{tikzpicture}[x=1mm,y=1mm,font=\sffamily,text=ink,
+  title/.style={anchor=west,font=\sffamily\bfseries\large,inner sep=0pt},
+  note/.style={anchor=west,font=\sffamily\small,text=muted,inner sep=0pt},
+  mathline/.style={anchor=west,font=\normalsize,inner sep=0pt},
+  photo/.style={inner sep=0pt,outer sep=0pt,anchor=west},
+  flow/.style={-{Stealth[length=2.2mm,width=1.8mm]},line width=.85pt,draw=accent}]
+% Use one frame throughout. Image dimensions are width by height.
+\node[title] at (0,47) {(a) Road region};
+\node[title] at (66,47) {(b) Spatial resampling};
+\node[title] at (135,47) {(c) RGB tensor};
+\node[note] at (0,40) {Dashcam frame \texttt{3500.jpg}};
+\node[note] at (66,40) {Area interpolation};
+\node[note] at (135,40) {Channel-first representation};
+% At width 54 mm the 455 by 256 frame is 30.38 mm high.
+\node[photo] at (0,17) {\includegraphics[width=54mm]{frame-3500.jpg}};
+\pgfmathsetmacro{\halfheight}{27*256/455}
+\pgfmathsetmacro{\cutline}{17+\halfheight/2}
+\fill[black,opacity=.47] (0,\cutline) rectangle (54,{17+\halfheight});
+\draw[black,line width=1.2pt] (0,\cutline)--(54,\cutline);
+\draw[white,dash pattern=on 2.1mm off 1.1mm,line width=.75pt]
+  (0,\cutline)--(54,\cutline);
+\node[anchor=west,inner sep=0pt,text=white,font=\sffamily\bfseries\small]
+  at (2.1,{17+.75*\halfheight}) {Discard top 25\%};
+\draw[flow] (56,17)--(63,17);
+% This is the exact OpenCV output, saved losslessly.
+\node[photo] at (66,17) {\includegraphics[width=52mm]{road-200x66.png}};
+\draw[muted,line width=.4pt] (66,28.4)--(118,28.4)
+   (66,27.5)--(66,29.3) (118,27.5)--(118,29.3);
+\node[fill=white,text=muted,font=\sffamily\small,inner xsep=1.8mm]
+   at (92,28.4) {200 columns};
+\node[note] at (66,5.5) {66 rows};
+\draw[flow] (121,17)--(129,17);
+% The grayscale planes contain the actual R, G and B samples.
+% In the raster they are 66 rows each with two 8-row white gutters.
+\node[photo] at (143,17) {\includegraphics[width=32mm]{rgb-planes.png}};
+\foreach \channel/\y in {R/28.84,G/17,B/5.16}
+  \node[font=\sffamily\bfseries,text=accent] at (137.5,\y) {\channel};
+\node[mathline] at (0,-6) {$y_0=\lfloor 0.25H\rfloor=64$};
+\node[mathline] at (66,-6) {$455\times192\ \longrightarrow\ 200\times66$};
+\node[mathline] at (135,-6) {$X_{cij}=I^{\mathrm{RGB}}_{ijc}/255$};
+\node[note] at (0,-13) {Keep rows 64--255 (zero-based).};
+\node[note] at (66,-13) {Crop and output sizes in pixels.};
+\node[note] at (135,-13) {\texttt{float32}\quad $3\times66\times200$};
 \end{tikzpicture}
 \end{document}
