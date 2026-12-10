@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1458" height="310" viewBox="0 0 1458 310" role="img" aria-labelledby="t d">
+<title id="t">Image preprocessing and steering estimation pipeline</title>
+<desc id="d">A road camera image is cropped to the road region, resized, converted into an RGB tensor, and passed through a CNN to produce a steering-angle prediction. Optional DIP filters are evaluated as separate experiments.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#647d8a"/></marker></defs>
+<rect width="1458" height="310" fill="#fff"/>
+<text x="38" y="42" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="23" fill="#203340">Image processing and prediction workflow</text>
+<text x="38" y="69" font-family="Arial,Helvetica,sans-serif" font-size="14" fill="#657682">Baseline preprocessing: road-region cropping and area-based resizing</text>
+<g font-family="Arial,Helvetica,sans-serif">
+<rect x="38" y="112" width="187" height="87" rx="7" fill="#f0f4f5" stroke="#91a7b4" stroke-width="1.5"/><text x="131.5" y="145" fill="#20333f" font-size="16" font-weight="700" text-anchor="middle">Camera frame</text><text x="131.5" y="173" fill="#5d6d79" font-size="13" text-anchor="middle">RGB road image</text>
+<rect x="277" y="112" width="187" height="87" rx="7" fill="#f0f4f5" stroke="#91a7b4" stroke-width="1.5"/><text x="370.5" y="145" fill="#20333f" font-size="16" font-weight="700" text-anchor="middle">Road ROI</text><text x="370.5" y="173" fill="#5d6d79" font-size="13" text-anchor="middle">Crop top 25%</text>
+<rect x="516" y="112" width="187" height="87" rx="7" fill="#f0f4f5" stroke="#91a7b4" stroke-width="1.5"/><text x="609.5" y="145" fill="#20333f" font-size="16" font-weight="700" text-anchor="middle">Resize</text><text x="609.5" y="173" fill="#5d6d79" font-size="13" text-anchor="middle">200 × 66 pixels</text>
+<rect x="755" y="112" width="187" height="87" rx="7" fill="#f0f4f5" stroke="#91a7b4" stroke-width="1.5"/><text x="848.5" y="145" fill="#20333f" font-size="16" font-weight="700" text-anchor="middle">RGB tensor</text><text x="848.5" y="173" fill="#5d6d79" font-size="13" text-anchor="middle">3 × 66 × 200</text>
+<rect x="994" y="112" width="187" height="87" rx="7" fill="#dfece7" stroke="#6e8e88" stroke-width="1.5"/><text x="1087.5" y="145" fill="#20333f" font-size="16" font-weight="700" text-anchor="middle">SteeringCNN</text><text x="1087.5" y="173" fill="#5d6d79" font-size="13" text-anchor="middle">Feature extraction</text>
+<rect x="1233" y="112" width="187" height="87" rx="7" fill="#e6edf0" stroke="#6e8e88" stroke-width="1.5"/><text x="1326.5" y="145" fill="#20333f" font-size="16" font-weight="700" text-anchor="middle">Prediction</text><text x="1326.5" y="173" fill="#5d6d79" font-size="13" text-anchor="middle">Steering angle ŷ</text>
+<path d="M230 155 H269" stroke="#647d8a" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<path d="M469 155 H508" stroke="#647d8a" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<path d="M708 155 H747" stroke="#647d8a" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<path d="M947 155 H986" stroke="#647d8a" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<path d="M1186 155 H1225" stroke="#647d8a" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<line x1="38" y1="236" x2="1420" y2="236" stroke="#dae1e4"/>
+<text x="38" y="267" fill="#455b68" font-size="14"><tspan font-weight="700">Ablation studies:</tspan> Gamma correction · Gaussian smoothing · Unsharp masking</text>
+<text x="38" y="290" fill="#77848d" font-size="12">Optional filters are tested separately; they are not part of the baseline input pipeline.</text>
+</g>
+</svg>
