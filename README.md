@@ -4,13 +4,13 @@ A Digital Image Processing study on predicting a continuous steering-angle label
 
 ## Method overview
 
-![Preprocessing and prediction workflow](assets/preprocessing_pipeline.svg)
+[Preprocessing pipeline (Overleaf/TikZ source)](docs/figures/preprocessing_pipeline.tex)
 
 **Baseline:** crop the upper 25% of each frame, resize the remaining road region to **200 × 66**, and feed the RGB tensor to a compact CNN. Gamma correction, Gaussian filtering, and unsharp masking are considered as separate preprocessing experiments—not as simultaneous default operations.
 
 ## CNN architecture
 
-![SteeringCNN architecture](assets/cnn_architecture.svg)
+The CNN architecture was drawn locally using PlotNeuralNet and LaTeX. Its **original** figure is at `outputs/cnn_architecture.pdf` in the project folder; the exact file has not yet been added to this repository. See the [original figure-generation script](scripts/visualize_model_paper.py).
 
 Three convolutional layers (16, 32, 64 channels) extract image features. Adaptive average pooling and a two-layer regression head produce one steering-angle estimate.
 

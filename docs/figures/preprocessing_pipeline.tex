@@ -1,0 +1,33 @@
+% Compile with pdfLaTeX on Overleaf.
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usetikzlibrary{positioning,arrows.meta}
+\definecolor{ink}{HTML}{273644}
+\definecolor{outline}{HTML}{8297A7}
+\definecolor{panel}{HTML}{F4F7F9}
+\definecolor{accent}{HTML}{E5EEF1}
+\begin{document}
+\begin{tikzpicture}[
+    font=\sffamily\small,
+    block/.style={draw=outline,rounded corners=2pt,fill=panel,minimum width=29mm,minimum height=17mm,align=center,inner sep=3pt},
+    net/.style={block,fill=accent},
+    flow/.style={-{Latex[length=2.5mm]},draw=ink,line width=.8pt},
+    node distance=7mm,
+    every node/.style={text=ink}
+]
+\node[block] (camera) {\textbf{Camera frame}\\Raw road image};
+\node[block,right=of camera] (roi) {\textbf{Road ROI}\\Crop top 25\%};
+\node[block,right=of roi] (resize) {\textbf{Resize}\\$200\times66$};
+\node[block,right=of resize] (tensor) {\textbf{RGB tensor}\\$3\times66\times200$};
+\node[net,right=of tensor] (cnn) {\textbf{SteeringCNN}\\Feature extraction};
+\node[net,right=of cnn] (angle) {\textbf{Regression}\\Steering angle $\hat y$};
+\draw[flow] (camera) -- (roi);
+\draw[flow] (roi) -- (resize);
+\draw[flow] (resize) -- (tensor);
+\draw[flow] (tensor) -- (cnn);
+\draw[flow] (cnn) -- (angle);
+\node[anchor=north west,font=\sffamily\footnotesize,text=ink] at ([yshift=-10mm]camera.south west) {\textbf{Baseline:} ROI + resize \quad\textbar\quad \textbf{Separate ablations:} Gamma correction, Gaussian filtering, unsharp masking};
+\end{tikzpicture}
+\end{document}
