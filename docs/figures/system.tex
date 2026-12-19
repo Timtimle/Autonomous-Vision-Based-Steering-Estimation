@@ -1,51 +1,49 @@
-\documentclass[tikz,border=4mm]{standalone}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usetikzlibrary{arrows.meta}
-\definecolor{ink}{HTML}{18354B}
-\definecolor{muted}{HTML}{456172}
-\definecolor{teal}{HTML}{00796F}
-\definecolor{blue}{HTML}{255E9B}
-\definecolor{amber}{HTML}{A6501F}
+% Closed-loop inference diagram; equations and knots match drive.py.
+\documentclass[tikz,border=5pt]{standalone}
+\usepackage{amsmath}
+\usetikzlibrary{arrows.meta,calc}
+\definecolor{ink}{HTML}{262626}
+\definecolor{blue}{HTML}{46769C}
+\definecolor{ochre}{HTML}{CD9755}
+\definecolor{green}{HTML}{548B7D}
 \begin{document}
-\begin{tikzpicture}[font=\sffamily,text=ink,
-  flow/.style={-{Stealth[length=2.5mm]},draw=muted,line width=1pt},
-  heading/.style={font=\large\sffamily\bfseries},
-  operation/.style={align=center,font=\large\sffamily,inner sep=1pt},
-  detail/.style={font=\sffamily,text=muted,inner sep=1pt}]
-\foreach \x/\c/\title in {0/teal/Image processing,7/blue/Deep learning,14/amber/Vehicle control}{
-  \fill[\c!6] (\x,0) rectangle ++(6.25,5.6);
-  \draw[\c,line width=1.6pt] (\x,5.6)--++(6.25,0);
-  \node[heading,text=\c] at (\x+3.125,5.02) {\title};
-  \foreach \y in {3.32,1.78} \draw[flow] (\x+3.125,\y+.2)--++(0,-.44);
-}
-\node[operation] at (3.125,4.24) {Crop camera frame};
-\node[detail] at (3.125,3.78) {Remove upper 25\%};
-\node[operation] at (3.125,2.68) {Resize road region};
-\node[detail] at (3.125,2.22) {Area interpolation, $200\times66$};
-\node[operation] at (3.125,1.12) {Normalize RGB};
-\node[detail] at (3.125,.64) {Float intensities in $[0,1]$};
-\node[operation] at (10.125,4.24) {Compute fixed Sobel edges};
-\node[detail] at (10.125,3.78) {Gradient magnitude from RGB};
-\node[operation] at (10.125,2.68) {Concatenate features};
-\node[detail] at (10.125,2.22) {Three color planes and one edge plane};
-\node[operation] at (10.125,1.12) {NvidiaSobelCNN};
-\node[detail] at (10.125,.64) {Five convolutions and a linear readout};
-\node[operation] at (17.125,4.24) {Clip steering prediction};
-\node[detail] at (17.125,3.78) {Command $s$ in $[-1,1]$};
-\node[operation] at (17.125,2.68) {Set speed from $|s|$};
-\node[detail] at (17.125,2.22) {Piecewise linear, 8--30 mph};
-\node[operation] at (17.125,1.12) {Compute throttle};
-\node[detail] at (17.125,.64) {Proportional gain 0.25, clip to $[-1,1]$};
-\draw[flow,rounded corners=4pt] (5.13,1.1)--(6.625,1.1)--(6.625,4.24)--(7.64,4.24);
-\draw[flow,rounded corners=4pt] (12.25,1.1)--(13.625,1.1)--(13.625,4.24)--(14.78,4.24);
-\node[heading,fill=ink,text=white,minimum width=5.8cm,minimum height=.95cm]
-  (sim) at (10.125,-1.25) {Udacity Simulator};
-\draw[flow,rounded corners=4pt] (17.125,.06)--(17.125,-1.25)--(sim.east)
-  node[midway,above=2pt] {Steering and throttle};
-\draw[flow,rounded corners=4pt] (sim.west)--(3.125,-1.25) node[midway,above=2pt] {Camera image}
-  --(-.46,-1.25)--(-.46,4.24)--(1.05,4.24);
-\draw[flow,rounded corners=4pt] (sim.south)--(10.125,-2.35)--(20.73,-2.35)
-  node[midway,above=1pt] {Measured speed} --(20.73,1.12)--(19.13,1.12);
+\begin{tikzpicture}[font=\footnotesize,text=ink,line width=.45pt,
+  flow/.style={-{Stealth[length=1.7mm,width=1.3mm]},draw=ink},
+  block/.style={draw=ink,fill=white,align=center,minimum height=1.22cm,
+    text width=2.65cm,inner sep=5pt},
+  signal/.style={font=\footnotesize,fill=white,inner sep=2pt},
+  detail/.style={font=\footnotesize,align=center}]
+\node[block,text width=2.3cm,minimum height=1.55cm] (sim) at (0,-1.65)
+  {\textbf{Udacity Simulator}\\[4pt]Vehicle dynamics\\Camera and speed};
+\node[block,fill=green!6] (prep) at (3.25,0)
+  {\textbf{Preprocessing}\\[3pt]Top 25\% crop\\$66\!\times\!200$ RGB\\Intensity in $[0,1]$};
+\node[block,fill=blue!6] (cnn) at (6.85,0)
+  {\textbf{NvidiaSobelCNN}\\[3pt]RGB + Sobel\\5 convolutions\\Dense head};
+\node[block] (steer) at (10.45,0)
+  {\textbf{Steering command}\\[5pt]$s_t=\operatorname{clip}(\hat y_t,-1,1)$};
+\draw[flow] (sim.north)--(0,0)--(prep.west)
+  node[pos=.67,signal,above=2pt] {$I_t$};
+\draw[flow] (prep.east)--(cnn.west)
+  node[midway,signal,above=2pt] {$x_t$};
+\draw[flow] (cnn.east)--(steer.west)
+  node[midway,signal,above=2pt] {$\hat y_t$};
+\coordinate (branch) at (10.45,-1.65);
+\draw (steer.south)--(branch);
+\fill[ink] (branch) circle (1.1pt);
+\draw[flow] (branch)--(sim.east)
+  node[pos=.45,signal,above=2pt] {steering $s_t$};
+\node[block,text width=2.65cm,fill=ochre!8] (schedule) at (10.45,-3.4)
+  {\textbf{Target speed}\\[3pt]$v_t^{\star}=f(|s_t|)$\\Piecewise linear\\8--30 mph};
+\node[block,text width=3.55cm] (control) at (6.15,-3.4)
+  {\textbf{Proportional controller}\\[4pt]
+   $e_t=v_t^{\star}-v_t$\\[2pt]
+   $u_t=\operatorname{clip}(0.25e_t,-1,1)$};
+\draw[flow] (branch)--(schedule.north);
+\draw[flow] (schedule.west)--(control.east)
+  node[midway,signal,above=2pt] {$v_t^{\star}$};
+\draw[flow] (control.west)--(1.85,-3.4)--(1.85,-2.15)--(1.25,-2.15);
+\node[signal,above=2pt] at (2.9,-3.4) {throttle $u_t$};
+\draw[flow] (sim.south)--(0,-4.6)--(6.15,-4.6)--(control.south);
+\node[signal,below=2pt] at (3.1,-4.6) {measured speed $v_t$};
 \end{tikzpicture}
 \end{document}

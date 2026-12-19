@@ -32,9 +32,9 @@ The server decodes the simulator's JPEG, predicts one steering value and clips i
 
 ## Digital Image Processing
 
-![A simulator image, its crop boundary, road region, resized RGB, Sobel magnitude and four input planes.](docs/figures/features.png)
+![A simulator image, retained road region, resized RGB, horizontal and vertical gradients, and the Sobel magnitude.](docs/figures/features.png)
 
-*Figure 3. Mountain Track frame 011290. The dashed line marks the first retained row. A forward pre-hook captures the actual tensor entering Conv1.*
+*Figure 3. Mountain Track frame 011290. The dashed line marks the first retained row. The two gradient components and their magnitude share the intensity range [0, 1]. A forward pre-hook verifies the displayed edge plane against the actual tensor entering Conv1.*
 
 The input pipeline discards the upper 25% of each image, resizes the remaining region to 200 × 66 pixels with area interpolation, converts BGR to RGB and scales intensities to [0, 1]. Inside the model, a weighted grayscale image supplies two fixed Sobel filters. The network concatenates their clipped gradient magnitude with RGB. In the example above, the gradient channel highlights both pavement boundaries and vegetation. It contains no explicit road classification. [Preprocessing](src/dip/preprocess.py) · [Sobel implementation](src/model.py)
 
@@ -54,7 +54,7 @@ NvidiaSobelCNN extends the NVIDIA PilotNet design by concatenating a fixed Sobel
 
 ![PlotNeuralNet view of the RGB and Sobel paths, five ELU convolution stages, flattening and the steering head.](docs/figures/nvidia_sobel_cnn.png)
 
-*Figure 5. The deployed NvidiaSobelCNN has 252,819 trainable parameters. Feature maps use channel × height × width order. Thicker convolutional blocks indicate more channels. Circles represent selected units in the regression layers.*
+*Figure 5. (a) Fixed Sobel gradients add a fourth input channel. (b) Five convolutional layers extract features. (c) Three hidden dense layers precede the linear steering output. The forward pass verifies all tensor dimensions and the 252,819 trainable parameters. Dimensions use channel × height × width order; the block geometry is schematic.*
 
 Three stride-two convolutions reduce spatial resolution, followed by two stride-one convolutions. The final 64 × 1 × 18 tensor flattens to 1,152 features. Hidden dense layers have 100, 50 and 10 units. All five convolutions and three hidden dense layers use ELU. The last linear layer produces an unconstrained scalar on the normalized steering scale. The model uses no pooling or output activation. [Layer counts](docs/methodology.md#network-accounting) · [PlotNeuralNet generator](docs/figures/nvidia_sobel_cnn.py) · [TikZ](docs/figures/nvidia_sobel_cnn.tex) · [Vector PDF](docs/figures/nvidia_sobel_cnn.pdf)
 
@@ -87,6 +87,10 @@ All entries below use the validation epoch with the lowest Balanced MAE for that
 *Figure 6. NVIDIA training history. The dashed line marks epoch 17. Seven further epochs without a lower Balanced MAE triggered early stopping at epoch 24.*
 
 The Custom recovery run fine-tuned a Sobel checkpoint. The NVIDIA run started from scratch. The table ranks specific runs with different histories. The available test CSVs cover the two earlier public models. [Test results and interpretation](docs/methodology.md#public-simulator-results)
+
+![Overall and turn validation MAE for the four simulator training configurations.](docs/figures/validation_comparison.png)
+
+*Figure 7. Validation errors at each run's minimum Balanced MAE. Both axes start at zero and use the same scale. These are separate training configurations, with no repeated-run uncertainty estimates.* [Plot source](scripts/plot_results.py) · [Vector PDF](docs/figures/validation_comparison.pdf)
 
 ## Development and Alternative Approaches
 

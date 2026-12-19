@@ -49,6 +49,10 @@ The archived training scripts use Huber loss (δ = 10), Adam at 0.001, batches o
 
 Unsharp masking improved two seeds and worsened two. Its gain was 1.0 with a 3 × 3 blur and σ = 0.8. The gamma experiment explicitly sets 0.8 while the standalone function defaults to 0.7. Comparing ROI25 control with ROI40 LeakyReLU changes both crop and activation. At fixed ROI40 the LeakyReLU run improved three of four seeds. The small sample and large ReLU variance limit attribution. [Filter code](../src/dip/preprocess.py) · [Regressor experiment](../experiments/sullychen/train_leaky.py)
 
+![Paired seeds comparing ROI25 control with unsharp masking and ROI40 ReLU with LeakyReLU.](figures/sullychen_ablation.png)
+
+*Paired seed results. Each line joins the lowest validation MAE from the two runs with the same seed. The panels use different vertical scales. The table above reports means and sample standard deviations from the unrounded measurements.* [Plot source](../scripts/plot_results.py) · [Vector PDF](figures/sullychen_ablation.pdf)
+
 ## Self-recorded simulator experiments
 
 The first simulator logs contained 2,093 Lake and 2,209 Mountain rows. Each track used chronological boundaries at 70% and 85%, with 20 rows excluded immediately before each boundary and a minimum speed of 1 mph. This yielded 2,937 training, 605 validation and 646 test rows. Transfer initialized the Custom model from SullyChen and reset the output layer. All four runs used a LeakyReLU hidden regressor. The three-camera setup also changed sampling, weighting turns by 1.8 and center images by 2. [Self-recorded notebook](../experiments/self-recorded.ipynb)
@@ -134,7 +138,7 @@ The author reports a completed Map 2 run followed by favorable observations afte
 
 Use the [PowerShell setup](../README.md#installation-and-usage) in the checkout root. The offline smoke test imports the deployed server without starting the listener, verifies the checkpoint hash and observes each learned layer using a real JPEG. CPU inference on frame 011290 returned approximately −0.101942. The reference system used CPython 3.11.0, PyTorch 2.16.0+cpu and the pinned Socket.IO 4.6.1 / Engine.IO 3.13.2 stack. Eventlet 0.41.4 emits a deprecation warning at import. [Requirements](../requirements.txt) · [Smoke test](../scripts/verify_deployment.py)
 
-The empirical figure script reads the selected samples, checkpoint and histories and prints the comparison statistics. It also works in a separate research environment with PyTorch installed. The figure build used Python 3.11, PyTorch 2.14.1+cu126 on CPU, Matplotlib 3.11.2 and the libraries listed in [research requirements](../requirements-research.txt).
+The empirical figure entry point calls two reproducible renderers. [Image panels](../scripts/image_panels.py) reads the saved camera triplet, archived overlays and final checkpoint; its Conv1 pre-hook verifies the displayed Sobel channel. [Result plots](../scripts/plot_results.py) reads the committed histories and prints the selected metrics and seed statistics. Both export PNGs for GitHub and PDFs for reports; result plots also export SVGs. They use Matplotlib's bundled STIX fonts and the libraries listed in [research requirements](../requirements-research.txt). No training is needed to rebuild these figures.
 
 ```powershell
 .\.venv-sim\Scripts\python.exe -m pip install -r requirements-research.txt
@@ -150,7 +154,7 @@ if (!(Test-Path ..\PlotNeuralNet)) {
 .\.venv-sim\Scripts\python.exe docs\figures\nvidia_sobel_cnn.py --system
 ```
 
-Run the [architecture generator](figures/nvidia_sobel_cnn.py) without `--system` to build only the CNN figure. It traces an RGB tensor through the model on CPU, counts trainable parameters and writes editable TikZ, a vector PDF and a 4,200-pixel-wide PNG to `docs/figures/`. For a paper, include the [PDF](figures/nvidia_sobel_cnn.pdf) at `\textwidth` inside a `figure*` environment. The darker fourth plane of the concatenated tensor is the fixed Sobel magnitude. Channel slices and dense units are schematic. The numbers below each block give the exact output size for one image.
+Run the [architecture generator](figures/nvidia_sobel_cnn.py) without `--system` to build only the CNN figure. It traces an RGB tensor through the model on CPU, counts trainable parameters and writes editable TikZ, a vector PDF and a 3,400-pixel-wide PNG to `docs/figures/`. For a paper, include the [PDF](figures/nvidia_sobel_cnn.pdf) at `\textwidth` inside a `figure*` environment. The compact layout separates fixed edge construction, convolutional features and the regression head. Blue blocks denote convolutional tensors and ochre blocks denote dense features; their geometry is schematic. Tensor dimensions and layer sizes are exact. The [control diagram PDF](figures/system.pdf) is available separately.
 
 ### Training records
 

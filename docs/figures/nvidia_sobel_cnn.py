@@ -1,4 +1,10 @@
-"""Render NvidiaSobelCNN with PlotNeuralNet. Add --system to build system.png too."""
+"""Draw the deployed architecture with PlotNeuralNet and verify tensor shapes.
+
+Clone PlotNeuralNet beside this repository and install the project requirements
+and LaTeX. Run: python docs/figures/nvidia_sobel_cnn.py
+PNG serves the GitHub README; PDF preserves vector geometry for papers.
+Add --system to also compile the system diagram.
+"""
 from pathlib import Path
 import shutil
 import subprocess
@@ -67,127 +73,127 @@ def feature_map(name, x, y, height, depth, width, planes, fill):
 
 
 def diagram(stages):
-    total = sum(count for _, _, count in stages)
-    parts = [to_head("../PlotNeuralNet").replace("border=8pt", "border=3pt"),
-             r"""
+    parts = [to_head("../PlotNeuralNet").replace("border=8pt", "border=5pt"), r"""
+\usepackage{amsmath}
 \usetikzlibrary{calc}
-\definecolor{ink}{gray}{0.12}
-\definecolor{maptone}{RGB}{103,153,193}
-\definecolor{inputtone}{RGB}{80,166,146}
-\definecolor{edgetone}{RGB}{83,99,102}
-\definecolor{unit}{RGB}{238,193,143}
-% The three visible faces use the original PlotNeuralNet Box anchors.
+\definecolor{ink}{RGB}{38,43,47}
+\definecolor{maptone}{RGB}{87,135,173}
+\definecolor{inputtone}{RGB}{92,149,136}
+\definecolor{edgetone}{RGB}{91,98,105}
+\definecolor{unit}{RGB}{194,139,84}
 \newcommand{\faces}[2]{%
-  \draw[face,fill=#2!46] (#1-nearsouthwest)--(#1-nearsoutheast)--
+  \draw[face,fill=#2!44] (#1-nearsouthwest)--(#1-nearsoutheast)--
     (#1-nearnortheast)--(#1-nearnorthwest)--cycle;
-  \draw[face,fill=#2!21] (#1-nearnorthwest)--(#1-nearnortheast)--
+  \draw[face,fill=#2!18] (#1-nearnorthwest)--(#1-nearnortheast)--
     (#1-farnortheast)--(#1-farnorthwest)--cycle;
-  \draw[face,fill=#2!32] (#1-nearsoutheast)--(#1-farsoutheast)--
+  \draw[face,fill=#2!30] (#1-nearsoutheast)--(#1-farsoutheast)--
     (#1-farnortheast)--(#1-nearnortheast)--cycle;}
-% The single darker plane at the right is the appended Sobel channel.
 \newcommand{\sobelplane}[1]{%
-  \draw[face,fill=edgetone!31] (#1-nearsoutheast)--(#1-farsoutheast)--
+  \draw[face,fill=edgetone!38] (#1-nearsoutheast)--(#1-farsoutheast)--
     (#1-farnortheast)--(#1-nearnortheast)--cycle;
-  \draw[face,fill=edgetone!60]
+  \draw[face,fill=edgetone!54]
     ($(#1-nearsouthwest)!.75!(#1-nearsoutheast)$)--(#1-nearsoutheast)--
     (#1-nearnortheast)--($(#1-nearnorthwest)!.75!(#1-nearnortheast)$)--cycle;
-  \draw[face,fill=edgetone!40]
+  \draw[face,fill=edgetone!33]
     ($(#1-nearnorthwest)!.75!(#1-nearnortheast)$)--(#1-nearnortheast)--
     (#1-farnortheast)--($(#1-farnorthwest)!.75!(#1-farnortheast)$)--cycle;}
-\newcommand{\dotsat}[1]{%
-  \foreach \y in {-.09,0,.09} \fill[ink] (#1,\y) circle[radius=.4pt];}
 """, to_begin(), r"""
-\tikzset{line width=.32pt,line join=round,
-  face/.style={draw=ink!90},
-  every node/.style={draw=none,text=black,font=\footnotesize,inner sep=.35pt},
-  slice/.style={draw=ink!72,line width=.26pt},
-  flow/.style={draw=ink,-{Stealth[length=1.25mm,width=1.05mm]},line width=.43pt},
-  layer/.style={font=\footnotesize\bfseries},
-  detail/.style={font=\scriptsize},
-  neuron/.style={circle,draw=ink,fill=unit!75,minimum size=1.36mm,inner sep=0pt}}
-\node[layer] at (.49,.91) {RGB};
-\node at (.49,.58) {$3{\times}66{\times}200$};
-\node[layer] at (.49,-.57) {Fixed Sobel};
-\node at (.49,-.90) {$1{\times}66{\times}200$};
+\tikzset{line width=.38pt,line join=round,
+  every node/.style={draw=none,text=ink,font=\small,inner sep=.6pt},
+  face/.style={draw=ink!85},
+  slice/.style={draw=ink!65,line width=.28pt},
+  flow/.style={draw=ink,-{Stealth[length=1.6mm,width=1.25mm]},line width=.6pt},
+  section/.style={anchor=west,font=\small\bfseries},
+  layer/.style={font=\small\bfseries},
+  detail/.style={font=\footnotesize},
+  operation/.style={draw=ink!65,fill=white,minimum width=2.1cm,
+                    minimum height=.48cm,font=\footnotesize,align=center}}
+\node[section] at (.05,2.95) {(a) Fixed edge channel};
+\node[section] at (5.25,2.95) {(b) Convolutional feature extractor};
+\node[detail,anchor=east] at (17.75,2.95) {No spatial padding};
 """,
-             feature_map("rgb", 1.74, .74, .66, .73, .2, 3, "inputtone"),
-             feature_map("edge", 1.74, -.74, .66, .73, .09, 1, "edgetone"),
-             feature_map("stack", 3.27, 0, 1.64, 1.46, .36, 4, "inputtone"),
+             feature_map("rgb",1.25,1.65,1.12,1.22,.27,3,"inputtone"),
+             feature_map("edge",1.25,-.90,.60,.90,.10,1,"edgetone"),
+             feature_map("stack",3.95,1.65,1.43,1.45,.48,4,"inputtone"),
              r"""
-\draw[flow] (1.74,.21)--(1.74,-.21);
-\draw[flow] (2.05,.74)--(2.28,.74)--(2.74,.21);
-\draw[flow] (2.05,-.74)--(2.28,-.74)--(2.74,-.21);
-\node[layer] at (3.27,-1.43) {Concat.};
-\node at (3.27,-1.79) {$4{\times}66{\times}200$};
-\node at (.99,-1.43) {Layer};
-\node at (.99,-1.79) {Output size};
-\node[detail] at (.99,-2.13) {Kernel, stride};
-\node[detail] at (.99,-2.45) {Activation};
+\node at (1.25,2.58) {RGB};
+\node[detail] at (1.25,.69) {$3\times66\times200$};
+\draw[flow] (1.25,.49)--(1.25,.23);
+\node[operation] (sobelop) at (1.25,-.02) {Grayscale + Sobel};
+\draw[flow] (1.25,-.27)--(1.25,-.41);
+\node at (1.25,-1.55) {Edge magnitude};
+\node[detail] at (1.25,-1.88) {$1\times66\times200$};
+\draw[flow] (1.75,1.65)--(3.37,1.65);
+\draw[flow] (1.73,-.90)--(3.12,-.90)--(3.12,1.05)--(3.42,1.05);
+\node[layer] at (3.95,.30) {Concat.};
+\node[detail] at (3.95,-.07) {$4\times66\times200$};
+\node[detail,align=left,anchor=west] at (.03,-2.43)
+  {$G_x=K_x*I_{\mathrm{gray}},\quad G_y=K_y*I_{\mathrm{gray}}$};
+\node[detail,align=left,anchor=west] at (.03,-2.88)
+  {$E=\operatorname{clip}(\sqrt{G_x^2+G_y^2},0,1)$};
+\node[detail,align=left,anchor=west,text=ink!75] at (.03,-3.43)
+  {Fixed kernels; replicate padding};
+\node[detail,align=left,anchor=west,text=ink!75] at (.03,-3.78)
+  {Tensor dimensions: $C\times H\times W$};
 """]
-    # Spatial resolution contracts as channel depth grows. Dimensions below
-    # the schematic blocks come from the forward pass, not the drawing scale.
-    right = 3.81
-    for i, (layer, shape, _) in enumerate(stages[:5]):
-        x = 4.95 + i * 1.66
-        channels, height, width = shape
-        thickness = .15 + channels / 103
-        h = .125 + .225 * height ** .5
-        d = .235 + .098 * width ** .5
-        half = thickness / 2 + .193 * d
-        size = r"{\times}".join(map(str, shape))
-        k, stride = layer.kernel_size[0], layer.stride[0]
+    right=4.55
+    xs=[6.10,8.60,11.10,13.60,16.10]
+    for i,(layer,shape,_) in enumerate(stages[:5]):
+        x=xs[i]
+        channels,h,w=shape
+        thickness=.23+channels/110
+        height=.20+.23*h**.5
+        depth=.25+.102*w**.5
+        half=thickness/2+.193*depth
+        size=r"\times".join(map(str,shape))
+        k,stride=layer.kernel_size[0],layer.stride[0]
         parts.extend([
-            rf"\draw[flow] ({right:.3f},0)--({x-half-.065:.3f},0);",
-            feature_map(f"conv{i+1}", x, 0, h, d, thickness, round(channels / 9), "maptone"),
-            rf"\node[layer] at ({x:.2f},-1.43) {{Conv {i+1}}};",
-            rf"\node at ({x:.2f},-1.79) {{\({size}\)}};",
-            rf"\node[detail] at ({x:.2f},-2.13) {{\({k}{{\times}}{k},\ s{{=}}{stride}\)}};",
-            rf"\node[detail] at ({x:.2f},-2.45) {{ELU}};",
+            rf"\draw[flow] ({right:.3f},1.65)--({x-half-.08:.3f},1.65);",
+            feature_map(f"conv{i+1}",x,1.65,height,depth,thickness,round(channels/8),"maptone"),
+            rf"\node[layer] at ({x:.2f},.30) {{Conv {i+1}}};",
+            rf"\node at ({x:.2f},-.07) {{\({size}\)}};",
+            rf"\node[detail] at ({x:.2f},-.43) {{\({k}\times{k},\ s={stride}\)}};",
+            rf"\node[detail,text=maptone!90!black] at ({x:.2f},-.77) {{ELU}};",
         ])
-        right = x + half + .065
-
-    parts.extend([rf"\draw[flow] ({right:.3f},0)--(12.74,0);", r"""
-\draw[fill=maptone!42] (12.81,-.89) rectangle (13.01,.89);
-\foreach \y in {-.79,-.69,-.59,-.49,-.39,.39,.49,.59,.69,.79}
-   \draw[slice] (12.81,\y)--(13.01,\y);
-\dotsat{12.91}
-\node[layer] at (12.91,-1.43) {Flatten};
-""", rf"\node at (12.91,-1.79) {{\({stages[5][1][0]}\)}};"])
-    # A few explicit neurons and ellipses denote fully connected layers.
-    for i, (_, shape, _) in enumerate(stages[6:9]):
-        x = 14.04 + i * 1.05
-        parts.append(rf"\draw[flow] ({x-.87:.2f},0)--({x-.22:.2f},0);")
-        for j in range(3 - i):
-            y = .255 + j * .215
-            parts.append(rf"\node[neuron] at ({x:.2f},{y:.3f}) {{}};")
-            parts.append(rf"\node[neuron] at ({x:.2f},{-y:.3f}) {{}};")
+        right=x+half+.08
+    parts.extend([rf"\draw[flow] ({right:.3f},1.65)--(17.50,1.65)--(17.50,-1.17)--(6.10,-1.17)--(6.10,-2.20);",
+                  r"""
+\node[section] at (7.45,-1.70) {(c) Steering regression};
+""", feature_map("flat",6.1,-2.92,1.25,.18,.16,1,"maptone"),
+                  r"""
+\node[layer] at (6.10,-3.88) {Flatten};
+\node at (6.10,-4.23) {$1152$};
+"""])
+    previous=6.35
+    for i,(_,shape,_) in enumerate(stages[6:9]):
+        x=[8.60,11.10,13.60][i]
+        height=[1.50,1.17,.75][i]
         parts.extend([
-            rf"\dotsat{{{x:.2f}}}",
-            rf"\node[layer] at ({x:.2f},-1.43) {{FC {i+1}}};",
-            rf"\node at ({x:.2f},-1.79) {{\({shape[0]}\)}};",
-            rf"\node[detail] at ({x:.2f},-2.45) {{ELU}};",
+            rf"\draw[flow] ({previous:.2f},-2.92)--({x-.37:.2f},-2.92);",
+            feature_map(f"fc{i+1}",x,-2.92,height,.26,.29,1,"unit"),
+            rf"\node[layer] at ({x:.2f},-3.88) {{FC {i+1}}};",
+            rf"\node at ({x:.2f},-4.23) {{\({shape[0]}\) + ELU}};",
         ])
+        previous=x+.37
     parts.extend([r"""
-\draw[flow] (16.32,0)--(17.07,0);
-\node[circle,draw=ink,fill=ink,minimum size=1.6mm,inner sep=0pt] at (17.23,0) {};
-\node at (17.23,.44) {$\hat{y}$};
-\node[layer] at (17.23,-1.43) {Linear};
-\node at (17.23,-1.79) {$1$};
-\node[detail] at (17.23,.77) {Steering};
-
-""", rf"\node at (9.33,1.025) {{{total:,} trainable parameters}};", to_end()])
-    return "\n".join(line.rstrip() for line in "\n".join(parts).splitlines()).strip() + "\n"
-
+\draw[flow] (13.97,-2.92)--(15.25,-2.92);
+\node[operation,minimum width=1.20cm,minimum height=.62cm] at (15.95,-2.92) {Linear};
+\draw[flow] (16.65,-2.92)--(17.39,-2.92);
+\node at (17.65,-2.92) {$\hat{y}$};
+\node[layer] at (15.95,-3.88) {Output};
+\node at (15.95,-4.23) {$1$};
+\node[detail,text=ink!75,anchor=west] at (.03,-4.23) {252,819 trainable parameters};
+""",to_end()])
+    return "\n".join(line.rstrip() for line in "\n".join(parts).splitlines()).strip()+"\n"
 
 def render(source, keep_pdf):
     with tempfile.TemporaryDirectory() as tmp:
         subprocess.run(["pdflatex", "-interaction=nonstopmode", "-halt-on-error",
                         "-output-directory", tmp, str(source)], cwd=ROOT, check=True)
         pdf = Path(tmp) / source.with_suffix(".pdf").name
-        subprocess.run(["pdftoppm", "-png", "-singlefile", "-scale-to", "4200" if keep_pdf else "3000",
+        subprocess.run(["pdftoppm", "-png", "-singlefile", "-scale-to", "3400" if keep_pdf else "3000",
                         str(pdf), str(source.with_suffix(""))], check=True)
-        if keep_pdf:
-            shutil.copyfile(pdf, source.with_suffix(".pdf"))
+        shutil.copyfile(pdf, source.with_suffix(".pdf"))
 
 
 if __name__ == "__main__":
