@@ -1,0 +1,7 @@
+loss,seed,path
+mse,42,/kaggle/working/checkpoints/mse_42.pth
+mse,123,/kaggle/working/checkpoints/mse_123.pth
+mse,2026,/kaggle/working/checkpoints/mse_2026.pth
+weighted_mse,42,/kaggle/working/checkpoints/weighted_mse_42.pth
+weighted_mse,123,/kaggle/working/checkpoints/weighted_mse_123.pth
+weighted_mse,2026,/kaggle/working/checkpoints/weighted_mse_2026.pth

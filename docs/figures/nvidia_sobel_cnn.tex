@@ -1,0 +1,296 @@
+\documentclass[border=3pt, multi, tikz]{standalone}
+\usepackage{import}
+\subimport{../PlotNeuralNet/layers/}{init}
+\usetikzlibrary{positioning}
+\usetikzlibrary{3d} %for including external image
+
+
+\usetikzlibrary{calc}
+\definecolor{ink}{gray}{0.12}
+\definecolor{maptone}{RGB}{103,153,193}
+\definecolor{inputtone}{RGB}{80,166,146}
+\definecolor{edgetone}{RGB}{83,99,102}
+\definecolor{unit}{RGB}{238,193,143}
+% The three visible faces use the original PlotNeuralNet Box anchors.
+\newcommand{\faces}[2]{%
+  \draw[face,fill=#2!46] (#1-nearsouthwest)--(#1-nearsoutheast)--
+    (#1-nearnortheast)--(#1-nearnorthwest)--cycle;
+  \draw[face,fill=#2!21] (#1-nearnorthwest)--(#1-nearnortheast)--
+    (#1-farnortheast)--(#1-farnorthwest)--cycle;
+  \draw[face,fill=#2!32] (#1-nearsoutheast)--(#1-farsoutheast)--
+    (#1-farnortheast)--(#1-nearnortheast)--cycle;}
+% The single darker plane at the right is the appended Sobel channel.
+\newcommand{\sobelplane}[1]{%
+  \draw[face,fill=edgetone!31] (#1-nearsoutheast)--(#1-farsoutheast)--
+    (#1-farnortheast)--(#1-nearnortheast)--cycle;
+  \draw[face,fill=edgetone!60]
+    ($(#1-nearsouthwest)!.75!(#1-nearsoutheast)$)--(#1-nearsoutheast)--
+    (#1-nearnortheast)--($(#1-nearnorthwest)!.75!(#1-nearnortheast)$)--cycle;
+  \draw[face,fill=edgetone!40]
+    ($(#1-nearnorthwest)!.75!(#1-nearnortheast)$)--(#1-nearnortheast)--
+    (#1-farnortheast)--($(#1-farnorthwest)!.75!(#1-farnortheast)$)--cycle;}
+\newcommand{\dotsat}[1]{%
+  \foreach \y in {-.09,0,.09} \fill[ink] (#1,\y) circle[radius=.4pt];}
+
+
+\newcommand{\copymidarrow}{\tikz \draw[-Stealth,line width=0.8mm,draw={rgb:blue,4;red,1;green,1;black,3}] (-0.3,0) -- ++(0.3,0);}
+
+\begin{document}
+\begin{tikzpicture}
+\tikzstyle{connection}=[ultra thick,every node/.style={sloped,allow upside down},draw=\edgecolor,opacity=0.7]
+\tikzstyle{copyconnection}=[ultra thick,every node/.style={sloped,allow upside down},draw={rgb:blue,4;red,1;green,1;black,3},opacity=0.7]
+
+
+\tikzset{line width=.32pt,line join=round,
+  face/.style={draw=ink!90},
+  every node/.style={draw=none,text=black,font=\footnotesize,inner sep=.35pt},
+  slice/.style={draw=ink!72,line width=.26pt},
+  flow/.style={draw=ink,-{Stealth[length=1.25mm,width=1.05mm]},line width=.43pt},
+  layer/.style={font=\footnotesize\bfseries},
+  detail/.style={font=\scriptsize},
+  neuron/.style={circle,draw=ink,fill=unit!75,minimum size=1.36mm,inner sep=0pt}}
+\node[layer] at (.49,.91) {RGB};
+\node at (.49,.58) {$3{\times}66{\times}200$};
+\node[layer] at (.49,-.57) {Fixed Sobel};
+\node at (.49,-.90) {$1{\times}66{\times}200$};
+
+\def\ConvColor{inputtone}
+
+\pic[shift={(0,0,0)}] at (1.6400,0.74,0)
+    {Box={
+        name=rgb,
+        caption= ,
+        xlabel={{, }},
+        zlabel=,
+        fill=\ConvColor,
+        height=3.3,
+        width=1.0,
+        depth=3.65
+        }
+    };
+
+\faces{rgb}{inputtone}
+\draw[slice] ($(rgb-nearsouthwest)!0.3333!(rgb-nearsoutheast)$) -- ($(rgb-nearnorthwest)!0.3333!(rgb-nearnortheast)$) -- ($(rgb-farnorthwest)!0.3333!(rgb-farnortheast)$);
+\draw[slice] ($(rgb-nearsouthwest)!0.6667!(rgb-nearsoutheast)$) -- ($(rgb-nearnorthwest)!0.6667!(rgb-nearnortheast)$) -- ($(rgb-farnorthwest)!0.6667!(rgb-farnortheast)$);
+\def\ConvColor{edgetone}
+
+\pic[shift={(0,0,0)}] at (1.6950,-0.74,0)
+    {Box={
+        name=edge,
+        caption= ,
+        xlabel={{, }},
+        zlabel=,
+        fill=\ConvColor,
+        height=3.3,
+        width=0.45,
+        depth=3.65
+        }
+    };
+
+\faces{edge}{edgetone}
+\def\ConvColor{inputtone}
+
+\pic[shift={(0,0,0)}] at (3.0900,0,0)
+    {Box={
+        name=stack,
+        caption= ,
+        xlabel={{, }},
+        zlabel=,
+        fill=\ConvColor,
+        height=8.2,
+        width=1.8,
+        depth=7.3
+        }
+    };
+
+\faces{stack}{inputtone}
+\sobelplane{stack}
+\draw[slice] ($(stack-nearsouthwest)!0.2500!(stack-nearsoutheast)$) -- ($(stack-nearnorthwest)!0.2500!(stack-nearnortheast)$) -- ($(stack-farnorthwest)!0.2500!(stack-farnortheast)$);
+\draw[slice] ($(stack-nearsouthwest)!0.5000!(stack-nearsoutheast)$) -- ($(stack-nearnorthwest)!0.5000!(stack-nearnortheast)$) -- ($(stack-farnorthwest)!0.5000!(stack-farnortheast)$);
+\draw[slice] ($(stack-nearsouthwest)!0.7500!(stack-nearsoutheast)$) -- ($(stack-nearnorthwest)!0.7500!(stack-nearnortheast)$) -- ($(stack-farnorthwest)!0.7500!(stack-farnortheast)$);
+
+\draw[flow] (1.74,.21)--(1.74,-.21);
+\draw[flow] (2.05,.74)--(2.28,.74)--(2.74,.21);
+\draw[flow] (2.05,-.74)--(2.28,-.74)--(2.74,-.21);
+\node[layer] at (3.27,-1.43) {Concat.};
+\node at (3.27,-1.79) {$4{\times}66{\times}200$};
+\node at (.99,-1.43) {Layer};
+\node at (.99,-1.79) {Output size};
+\node[detail] at (.99,-2.13) {Kernel, stride};
+\node[detail] at (.99,-2.45) {Activation};
+
+\draw[flow] (3.810,0)--(4.461,0);
+\def\ConvColor{maptone}
+
+\pic[shift={(0,0,0)}] at (4.7585,0,0)
+    {Box={
+        name=conv1,
+        caption= ,
+        xlabel={{, }},
+        zlabel=,
+        fill=\ConvColor,
+        height=6.8887,
+        width=1.915,
+        depth=6.0258
+        }
+    };
+
+\faces{conv1}{maptone}
+\draw[slice] ($(conv1-nearsouthwest)!0.3333!(conv1-nearsoutheast)$) -- ($(conv1-nearnorthwest)!0.3333!(conv1-nearnortheast)$) -- ($(conv1-farnorthwest)!0.3333!(conv1-farnortheast)$);
+\draw[slice] ($(conv1-nearsouthwest)!0.6667!(conv1-nearsoutheast)$) -- ($(conv1-nearnorthwest)!0.6667!(conv1-nearnortheast)$) -- ($(conv1-farnorthwest)!0.6667!(conv1-farnortheast)$);
+\node[layer] at (4.95,-1.43) {Conv 1};
+\node at (4.95,-1.79) {\(24{\times}31{\times}98\)};
+\node[detail] at (4.95,-2.13) {\(5{\times}5,\ s{=}2\)};
+\node[detail] at (4.95,-2.45) {ELU};
+\draw[flow] (5.439,0)--(6.120,0);
+\def\ConvColor{maptone}
+
+\pic[shift={(0,0,0)}] at (6.3602,0,0)
+    {Box={
+        name=conv2,
+        caption= ,
+        xlabel={{, }},
+        zlabel=,
+        fill=\ConvColor,
+        height=4.8344,
+        width=2.4976,
+        depth=4.5343
+        }
+    };
+
+\faces{conv2}{maptone}
+\draw[slice] ($(conv2-nearsouthwest)!0.2500!(conv2-nearsoutheast)$) -- ($(conv2-nearnorthwest)!0.2500!(conv2-nearnortheast)$) -- ($(conv2-farnorthwest)!0.2500!(conv2-farnortheast)$);
+\draw[slice] ($(conv2-nearsouthwest)!0.5000!(conv2-nearsoutheast)$) -- ($(conv2-nearnorthwest)!0.5000!(conv2-nearnortheast)$) -- ($(conv2-farnorthwest)!0.5000!(conv2-farnortheast)$);
+\draw[slice] ($(conv2-nearsouthwest)!0.7500!(conv2-nearsoutheast)$) -- ($(conv2-nearnorthwest)!0.7500!(conv2-nearnortheast)$) -- ($(conv2-farnorthwest)!0.7500!(conv2-farnortheast)$);
+\node[layer] at (6.61,-1.43) {Conv 2};
+\node at (6.61,-1.79) {\(36{\times}14{\times}47\)};
+\node[detail] at (6.61,-2.13) {\(5{\times}5,\ s{=}2\)};
+\node[detail] at (6.61,-2.45) {ELU};
+\draw[flow] (7.100,0)--(7.763,0);
+\def\ConvColor{maptone}
+
+\pic[shift={(0,0,0)}] at (7.9620,0,0)
+    {Box={
+        name=conv3,
+        caption= ,
+        xlabel={{, }},
+        zlabel=,
+        fill=\ConvColor,
+        height=3.1406,
+        width=3.0801,
+        depth=3.4733
+        }
+    };
+
+\faces{conv3}{maptone}
+\draw[slice] ($(conv3-nearsouthwest)!0.2000!(conv3-nearsoutheast)$) -- ($(conv3-nearnorthwest)!0.2000!(conv3-nearnortheast)$) -- ($(conv3-farnorthwest)!0.2000!(conv3-farnortheast)$);
+\draw[slice] ($(conv3-nearsouthwest)!0.4000!(conv3-nearsoutheast)$) -- ($(conv3-nearnorthwest)!0.4000!(conv3-nearnortheast)$) -- ($(conv3-farnorthwest)!0.4000!(conv3-farnortheast)$);
+\draw[slice] ($(conv3-nearsouthwest)!0.6000!(conv3-nearsoutheast)$) -- ($(conv3-nearnorthwest)!0.6000!(conv3-nearnortheast)$) -- ($(conv3-farnorthwest)!0.6000!(conv3-farnortheast)$);
+\draw[slice] ($(conv3-nearsouthwest)!0.8000!(conv3-nearsoutheast)$) -- ($(conv3-nearnorthwest)!0.8000!(conv3-nearnortheast)$) -- ($(conv3-farnorthwest)!0.8000!(conv3-farnortheast)$);
+\node[layer] at (8.27,-1.43) {Conv 3};
+\node at (8.27,-1.79) {\(48{\times}5{\times}22\)};
+\node[detail] at (8.27,-2.13) {\(5{\times}5,\ s{=}2\)};
+\node[detail] at (8.27,-2.45) {ELU};
+\draw[flow] (8.777,0)--(9.349,0);
+\def\ConvColor{maptone}
+
+\pic[shift={(0,0,0)}] at (9.5443,0,0)
+    {Box={
+        name=conv4,
+        caption= ,
+        xlabel={{, }},
+        zlabel=,
+        fill=\ConvColor,
+        height=2.5736,
+        width=3.8568,
+        depth=3.3663
+        }
+    };
+
+\faces{conv4}{maptone}
+\draw[slice] ($(conv4-nearsouthwest)!0.1429!(conv4-nearsoutheast)$) -- ($(conv4-nearnorthwest)!0.1429!(conv4-nearnortheast)$) -- ($(conv4-farnorthwest)!0.1429!(conv4-farnortheast)$);
+\draw[slice] ($(conv4-nearsouthwest)!0.2857!(conv4-nearsoutheast)$) -- ($(conv4-nearnorthwest)!0.2857!(conv4-nearnortheast)$) -- ($(conv4-farnorthwest)!0.2857!(conv4-farnortheast)$);
+\draw[slice] ($(conv4-nearsouthwest)!0.4286!(conv4-nearsoutheast)$) -- ($(conv4-nearnorthwest)!0.4286!(conv4-nearnortheast)$) -- ($(conv4-farnorthwest)!0.4286!(conv4-farnortheast)$);
+\draw[slice] ($(conv4-nearsouthwest)!0.5714!(conv4-nearsoutheast)$) -- ($(conv4-nearnorthwest)!0.5714!(conv4-nearnortheast)$) -- ($(conv4-farnorthwest)!0.5714!(conv4-farnortheast)$);
+\draw[slice] ($(conv4-nearsouthwest)!0.7143!(conv4-nearsoutheast)$) -- ($(conv4-nearnorthwest)!0.7143!(conv4-nearnortheast)$) -- ($(conv4-farnorthwest)!0.7143!(conv4-farnortheast)$);
+\draw[slice] ($(conv4-nearsouthwest)!0.8571!(conv4-nearsoutheast)$) -- ($(conv4-nearnorthwest)!0.8571!(conv4-nearnortheast)$) -- ($(conv4-farnorthwest)!0.8571!(conv4-farnortheast)$);
+\node[layer] at (9.93,-1.43) {Conv 4};
+\node at (9.93,-1.79) {\(64{\times}3{\times}20\)};
+\node[detail] at (9.93,-2.13) {\(3{\times}3,\ s{=}1\)};
+\node[detail] at (9.93,-2.45) {ELU};
+\draw[flow] (10.511,0)--(11.014,0);
+\def\ConvColor{maptone}
+
+\pic[shift={(0,0,0)}] at (11.2043,0,0)
+    {Box={
+        name=conv5,
+        caption= ,
+        xlabel={{, }},
+        zlabel=,
+        fill=\ConvColor,
+        height=1.75,
+        width=3.8568,
+        depth=3.2539
+        }
+    };
+
+\faces{conv5}{maptone}
+\draw[slice] ($(conv5-nearsouthwest)!0.1429!(conv5-nearsoutheast)$) -- ($(conv5-nearnorthwest)!0.1429!(conv5-nearnortheast)$) -- ($(conv5-farnorthwest)!0.1429!(conv5-farnortheast)$);
+\draw[slice] ($(conv5-nearsouthwest)!0.2857!(conv5-nearsoutheast)$) -- ($(conv5-nearnorthwest)!0.2857!(conv5-nearnortheast)$) -- ($(conv5-farnorthwest)!0.2857!(conv5-farnortheast)$);
+\draw[slice] ($(conv5-nearsouthwest)!0.4286!(conv5-nearsoutheast)$) -- ($(conv5-nearnorthwest)!0.4286!(conv5-nearnortheast)$) -- ($(conv5-farnorthwest)!0.4286!(conv5-farnortheast)$);
+\draw[slice] ($(conv5-nearsouthwest)!0.5714!(conv5-nearsoutheast)$) -- ($(conv5-nearnorthwest)!0.5714!(conv5-nearnortheast)$) -- ($(conv5-farnorthwest)!0.5714!(conv5-farnortheast)$);
+\draw[slice] ($(conv5-nearsouthwest)!0.7143!(conv5-nearsoutheast)$) -- ($(conv5-nearnorthwest)!0.7143!(conv5-nearnortheast)$) -- ($(conv5-farnorthwest)!0.7143!(conv5-farnortheast)$);
+\draw[slice] ($(conv5-nearsouthwest)!0.8571!(conv5-nearsoutheast)$) -- ($(conv5-nearnorthwest)!0.8571!(conv5-nearnortheast)$) -- ($(conv5-farnorthwest)!0.8571!(conv5-farnortheast)$);
+\node[layer] at (11.59,-1.43) {Conv 5};
+\node at (11.59,-1.79) {\(64{\times}1{\times}18\)};
+\node[detail] at (11.59,-2.13) {\(3{\times}3,\ s{=}1\)};
+\node[detail] at (11.59,-2.45) {ELU};
+\draw[flow] (12.166,0)--(12.74,0);
+
+\draw[fill=maptone!42] (12.81,-.89) rectangle (13.01,.89);
+\foreach \y in {-.79,-.69,-.59,-.49,-.39,.39,.49,.59,.69,.79}
+   \draw[slice] (12.81,\y)--(13.01,\y);
+\dotsat{12.91}
+\node[layer] at (12.91,-1.43) {Flatten};
+
+\node at (12.91,-1.79) {\(1152\)};
+\draw[flow] (13.17,0)--(13.82,0);
+\node[neuron] at (14.04,0.255) {};
+\node[neuron] at (14.04,-0.255) {};
+\node[neuron] at (14.04,0.470) {};
+\node[neuron] at (14.04,-0.470) {};
+\node[neuron] at (14.04,0.685) {};
+\node[neuron] at (14.04,-0.685) {};
+\dotsat{14.04}
+\node[layer] at (14.04,-1.43) {FC 1};
+\node at (14.04,-1.79) {\(100\)};
+\node[detail] at (14.04,-2.45) {ELU};
+\draw[flow] (14.22,0)--(14.87,0);
+\node[neuron] at (15.09,0.255) {};
+\node[neuron] at (15.09,-0.255) {};
+\node[neuron] at (15.09,0.470) {};
+\node[neuron] at (15.09,-0.470) {};
+\dotsat{15.09}
+\node[layer] at (15.09,-1.43) {FC 2};
+\node at (15.09,-1.79) {\(50\)};
+\node[detail] at (15.09,-2.45) {ELU};
+\draw[flow] (15.27,0)--(15.92,0);
+\node[neuron] at (16.14,0.255) {};
+\node[neuron] at (16.14,-0.255) {};
+\dotsat{16.14}
+\node[layer] at (16.14,-1.43) {FC 3};
+\node at (16.14,-1.79) {\(10\)};
+\node[detail] at (16.14,-2.45) {ELU};
+
+\draw[flow] (16.32,0)--(17.07,0);
+\node[circle,draw=ink,fill=ink,minimum size=1.6mm,inner sep=0pt] at (17.23,0) {};
+\node at (17.23,.44) {$\hat{y}$};
+\node[layer] at (17.23,-1.43) {Linear};
+\node at (17.23,-1.79) {$1$};
+\node[detail] at (17.23,.77) {Steering};
+
+
+\node at (9.33,1.025) {252,819 trainable parameters};
+
+\end{tikzpicture}
+\end{document}

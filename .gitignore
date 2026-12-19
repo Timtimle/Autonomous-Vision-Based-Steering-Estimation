@@ -1,29 +1,72 @@
-
-# Python environment
-.venv/
+# Environments and local configuration
+.venv*/
+venv/
 __pycache__/
-*.pyc
-DataSet/
-outputs/
-*.zip
-
-# Original dataset
-DataSet/07012018/
-
-# Generated results
-outputs/
-
-# Local files
-.vscode/
-*.log
+*.py[cod]
 .ipynb_checkpoints/
-DataSet/
-outputs/
-output/
-.venv/
-__pycache__/
 .vscode/
-*.pyc
-*.pth
-*.pt
+.env
+.env.*
+!.env.example
+kaggle.json
+*.pem
+*.key
+/.github/modernize/
+
+# Datasets, tensor caches and experiment outputs
+/DataSet/
+/data/
+/Simulator_Driving/
+/selfdriving-car-simulator/
+**/IMG/
+driving_log.csv
+cache*/
+sim_public_cache/
+*.npy
+*.npz
+*.dat
 *.zip
+*.tar*
+*.7z
+*.pt
+*.pth
+*.ckpt
+/output/
+/outputs/*
+!/outputs/split/
+!/outputs/split_segmented/
+!/outputs/cnn_architecture.tex
+!/outputs/cnn_architecture.pdf
+!/outputs/*_sample.jpg
+/simulator_experiments/**
+!/simulator_experiments/**/
+!/simulator_experiments/**/history.csv
+!/simulator_experiments/**/test_results.csv
+!/simulator_experiments/nvidia_sobel_recovery/best_model.pth
+/steering-dip/**
+!/steering-dip/**/
+!/steering-dip/**/history.csv
+
+# Local simulator diagnostics and exploratory scripts
+/lane_samples/
+/lane_results/
+/sim_latest*
+/sim_start*
+/simulator_frame.jpg
+/drive_cnn.py
+/drive_cnn_debug.py
+/test_lane.py
+/scripts/temp.py
+*.mp4
+*.mkv
+*.avi
+*.mov
+
+# Build products
+*.log
+*.aux
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.tmp

@@ -1,3 +1,5 @@
+import csv
+
 from pathlib import Path
 
 import torch
@@ -27,9 +29,11 @@ criterion = nn.MSELoss()
 optimizer = torch.optim.Adam(model.parameters(), lr=0.001)
 
 best_mae = float("inf")
-output = Path("output/best_model.pth")
+output = Path("/kaggle/working/steering-balanced-mse/best_model.pth")
 
-for epoch in range(1, 2):
+history = []
+
+for epoch in range(1, 21):
     model.train()
     total_loss = 0
 
@@ -46,20 +50,30 @@ for epoch in range(1, 2):
         total_loss += loss.item() * len(images)
 
     model.eval()
-    total_error = 0
+    train_error = 0
+    val_error = 0
 
     with torch.no_grad():
+        for images, angles in train_loader:
+            images = images.to(device)
+            angles = angles.to(device)
+
+            predictions = model(images)
+            train_error += torch.abs(predictions - angles).sum().item()
+
         for images, angles in val_loader:
             images = images.to(device)
             angles = angles.to(device)
 
             predictions = model(images)
-            total_error += torch.abs(predictions - angles).sum().item()
+            val_error += torch.abs(predictions - angles).sum().item()
 
     mse = total_loss / len(train_loader.dataset)
-    mae = total_error / len(val_loader.dataset)
+    train_mae = train_error / len(train_loader.dataset)
+    mae = val_error / len(val_loader.dataset)
 
-    print(f"Epoch {epoch}: Train MSE={mse:.4f}, Val MAE={mae:.4f}")
+    print(f"Epoch {epoch}: Train MSE={mse:.4f}, Train MAE={train_mae:.4f}, Val MAE={mae:.4f}")
+    history.append([epoch, mse, train_mae, mae])
 
     if mae < best_mae:
         best_mae = mae
@@ -68,3 +82,8 @@ for epoch in range(1, 2):
 
 print("Device:", device)
 print("Saved:", output)
+
+with (output.parent / "history.csv").open("w", newline="") as f:
+    writer = csv.writer(f)
+    writer.writerow(["epoch", "train_mse", "train_mae", "val_mae"])
+    writer.writerows(history)

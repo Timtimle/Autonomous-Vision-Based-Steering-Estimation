@@ -1,0 +1,7 @@
+# Install PyTorch separately for the desired CPU or CUDA platform.
+numpy==2.4.6
+opencv-python==5.1.0.95
+pandas==3.1.2
+matplotlib==3.11.2
+pillow==13.0.0
+tqdm>=4.66,<5

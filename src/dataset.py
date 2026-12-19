@@ -11,7 +11,7 @@ class SteeringDataset(Dataset):
         root = Path(__file__).resolve().parents[1]
         self.images = root / "DataSet/07012018/data"
 
-        with (root / f"outputs/split/{split}.csv").open(encoding = 'utf-8-sig') as f:
+        with (root / f"outputs/split_segmented/{split}.csv").open(encoding = 'utf-8-sig') as f:
             self.rows = list(csv.DictReader(f))
 
 
