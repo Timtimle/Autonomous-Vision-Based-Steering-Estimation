@@ -1,7 +1,5 @@
 # Autonomous Vision-Based Steering Angle Estimation
 
-**Nguyen Gia Bao** · Digital Image Processing
-
 [Run the model](#installation-and-usage) · [Training notebook](experiments/steer-train.ipynb) · [Experiment records](docs/methodology.md) · [Architecture PDF](docs/figures/nvidia_sobel_cnn.pdf)
 
 ## Abstract
