@@ -10,11 +10,15 @@ The deployed model achieved a validation mean absolute error (MAE) of 0.19933 on
 
 ## Autonomous Driving Demonstration
 
+![Autonomous driving through a bend on Mountain Track in the Udacity simulator.](docs/figures/mountain_track.gif)
+
+*Mountain Track (Track 2). Six-second excerpt of closed-loop autonomous driving at the original playback speed.*
+
 ![Lake Track approach and shoreline followed by a Mountain Track descent and a bend in shadow.](docs/figures/simulator.png)
 
 *Figure 1. Camera frames saved during simulator runs with the NVIDIA recovery configuration. The four views illustrate terrain and lighting across the two tracks.*
 
-The author reports completing Track 2 and describes subsequent tests with higher target speeds and stronger braking as successful. The saved frames provide visual examples only. Full recordings of Track 1 (Lake) and Track 2 (Mountain) are pending. They should show uninterrupted runs with the speed indicator visible through acceleration and braking. Repeated completions and a sustained 30 mph lap remain unverified.
+The author reports completing Track 2 and describes subsequent tests with higher target speeds and stronger braking as successful. The short demonstration and saved frames illustrate closed-loop behavior; they do not establish full-lap completion. Full-lap recordings, repeated completions and a sustained 30 mph lap remain unverified.
 
 ## System Overview
 
