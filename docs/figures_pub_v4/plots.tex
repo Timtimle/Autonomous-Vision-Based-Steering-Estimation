@@ -1,0 +1,5 @@
+% Shared PGFPlots conventions: open axes, short outward ticks, no smoothing, no legend boxes.
+\pgfplotsset{compat=1.18,every axis/.append style={scale only axis,axis lines=left,axis line style={-,ink,line width=.45pt},
+  tick style={ink,line width=.4pt},tick align=outside,major tick length=1mm,tick pos=left,
+  tick label style={font=\sm,inner sep=.55mm,/pgf/number format/fixed,/pgf/number format/assume math mode=true},label style={font=\lab},
+  scaled ticks=false,clip=false,every axis plot/.append style={line join=round}}}

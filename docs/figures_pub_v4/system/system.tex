@@ -1,0 +1,75 @@
+% Closed loop. The simulator closes the cycle on the left; vision runs left to right, speed control right to left.
+\documentclass[border=.6mm]{standalone}
+\input{docs/figures_pub_v4/style.tex}
+\usepackage{pgfplots,pgfplotstable}
+\input{docs/figures_pub_v4/plots.tex}
+\begin{document}
+\begin{tikzpicture}
+\def\yt{55}\def\ym{37.5}\def\yb{16}
+\tikzset{vis/.style={flow,learn,line width=.7pt},visl/.style={learn,line width=.7pt},
+  meas/.style={flow,second,line width=.5pt},
+  blk/.style={draw=ink,fill=white,line width=.5pt}}
+% ---- plant
+\draw[line width=.7pt] (0,3) rectangle (19,63);
+\node at (9.5,33) {Udacity\\simulator};
+% ---- vision path
+\draw[vis] (19,\yt)--(26.6,\yt);
+\node at (39,\yt) {\includegraphics[width=24mm]{\SAMPLES/011290.jpg}};
+\node[anchor=north] at (39,\yt-7) {camera frame};
+\draw[vis] (51.6,\yt)--node[above=.8mm,ink]{crop, resize}(70,\yt);
+\foreach \n [count=\k from 0] in {ch_r,ch_g,ch_b,edge}{
+  \node[anchor=north west,draw=white,line width=.35pt] at (71+1.15*\k,\yt+4.6-1.3*\k){\includegraphics[width=16mm]{\EV/\n.png}};}
+\node[anchor=north] at (80.7,\yt-7) {RGB + fixed Sobel $E$};
+\draw[vis] (91.4,\yt)--(98.4,\yt);
+\filldraw[fill=learnA,draw=learn,line width=.5pt] (99,\yt-6.6)--(99,\yt+6.6)--(117,\yt+1.8)--(117,\yt-1.8)--cycle;
+\node at (106.5,\yt) {CNN};
+\node[anchor=north] at (108,\yt-7) {$4\by66\by200\to1$};
+\draw[vis] (117.6,\yt)--node[above=.8mm,ink]{$\hat u$}(130,\yt);
+% saturation glyph
+\newcommand{\satur}[2]{\draw[blk] (#1-4,#2-4) rectangle ++(8,8);
+  \draw[hair,line width=.3pt] (#1-3.2,#2)--++(6.4,0) (#1,#2-3.2)--++(0,6.4);
+  \draw[line width=.6pt] (#1-3.2,#2-2.1)--(#1-1.5,#2-2.1)--(#1+1.5,#2+2.1)--(#1+3.2,#2+2.1);}
+\satur{134.6}{\yt}
+\node[anchor=north] at (134.6,\yt-7) {clip to $[-1,1]$};
+\draw[visl] (138.6,\yt)-|(161,\ym);
+\draw[vis] (161,\ym)--(19,\ym);
+\node[anchor=south,text=learn] at (88,\ym+.8) {steering command $u$};
+\fill[learn] (161,\ym) circle (.75);
+\draw[flow] (161,\ym)--node[right=1mm]{$|u|$}(161,29);
+% ---- target-speed schedule from the knots in drive.py
+\begin{axis}[at={(136mm,8.6mm)},anchor=south west,width=32mm,height=17.6mm,xmin=0,xmax=1.02,ymin=0,ymax=32,
+  xtick={0,.5,1},ytick={0,10,20,30},xlabel={$|u|$},xlabel style={at={(axis description cs:.5,-.23)},anchor=north}]
+\addplot[ink,line width=.8pt,mark=*,mark size=.8pt] table[x=u,y=v,col sep=comma]{\EV/speed_knots.csv};
+\end{axis}
+\node[anchor=west] at (143,25) {target speed (mph)};
+% ---- speed path, right to left
+\draw[flow] (129,\yb)--(118.6,\yb);
+\newcommand{\cell}[1]{\draw[blk] (#1-4,\yb-4) rectangle ++(8,8);}
+\cell{114.4}\draw[hair,line width=.3pt] (111.4,\yb-2.9)--++(6,0);
+\draw[line width=.6pt] (111.4,\yb-2.9)--(114.6,\yb+1.4)--(117.4,\yb+1.4);
+\node[anchor=north] at (114.4,\yb-5.2) {lag cap\\$\leq13$ mph};
+\draw[flow] (110.4,\yb)--(94.6,\yb);
+\cell{90}\draw[second,densely dashed,line width=.4pt] (87,\yb-2.6)--(88.4,\yb-2.6)--(88.4,\yb+2.6)--(93,\yb+2.6);
+\draw[line width=.6pt] (87,\yb-2.6)--(88.4,\yb-2.6)--(92.4,\yb+2.6)--(93,\yb+2.6);
+\node[anchor=north] at (90,\yb-5.2) {rise limit\\$\leq5$ mph/s};
+\draw[flow] (86,\yb)--node[above=.8mm]{$v^{*}$}(73.6,\yb);
+\draw[blk] (71,\yb) circle (2.3);\draw[line width=.35pt] (69.4,\yb-1.6)--++(3.2,3.2) (69.4,\yb+1.6)--++(3.2,-3.2);
+\node[font=\sm] at (74.5,\yb-1.9) {$+$};\node[font=\sm] at (72.9,\yb-3.9) {$-$};
+\draw[flow] (68.7,\yb)--(63.8,\yb);
+\draw[blk] (63.4,\yb-4.6)--(63.4,\yb+4.6)--(55.4,\yb)--cycle;\node[font=\sm] at (60.8,\yb) {0.25};
+\draw[flow] (55.4,\yb)--(51,\yb);
+\satur{46.6}{\yb}
+\node[anchor=south] at (46.6,\yb+4.9) {clip};
+\draw[flow] (42.6,\yb)--node[pos=.42,above=.8mm]{throttle / brake}(19,\yb);
+% ---- measured speed
+\draw[meas] (19,6)-|(71,\yb-2.6);
+\node[anchor=south] at (45,6.6) {measured speed $v$};
+% ---- monitor
+\fill[second] (21.8,\yb) circle (.6);
+\draw[flow,second,densely dashed,line width=.45pt] (21.8,\yb)--(21.8,25.6);
+\node[anchor=south west,align=left,text=second,font=\sm] at (20.8,26.4) {STUCK monitor: warning and log flag only};
+% ---- path names
+\node[anchor=west,text=learn] at (26.6,64.4) {\textbf{vision and steering}};
+\node[anchor=west] at (86,27.2) {\textbf{speed control}};
+\end{tikzpicture}
+\end{document}

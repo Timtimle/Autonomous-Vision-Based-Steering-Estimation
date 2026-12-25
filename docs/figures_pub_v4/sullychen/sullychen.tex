@@ -1,0 +1,34 @@
+% One row per seed; each line joins the reference run (open) to the modified run (filled) of the same seed. Shared axis.
+\documentclass[border=.6mm]{standalone}
+\input{docs/figures_pub_v4/style.tex}
+\usepackage{pgfplots,pgfplotstable}
+\input{docs/figures_pub_v4/plots.tex}
+\begin{document}
+\begin{tikzpicture}
+\pgfplotsset{pair/.style={width=62mm,height=26mm,xmin=9,xmax=13.2,xtick={9,10,11,12,13},ymin=.4,ymax=4.5,y dir=reverse,
+  axis y line=none,axis x line*=bottom,xmajorgrids,grid style={hair!55,line width=.3pt},
+  xlabel={validation MAE (SullyChen label units)},xlabel style={at={(axis description cs:.5,-.2)},anchor=north}}}
+\newcommand{\pairs}[2]{\begin{axis}[pair,at={(#1mm,0)}]
+  \addplot[draw=none,quiver={u=\thisrow{delta},v=0,every arrow/.append style={-,line width=.8pt}},learn] table[x=before,y=row,col sep=comma]{#2};
+  \addplot[only marks,mark=*,mark size=1.7pt,mark options={line width=.65pt,draw=ink,fill=white}] table[x=before,y=row,col sep=comma]{#2};
+  \addplot[only marks,mark=*,mark size=1.7pt,learn] table[x=after,y=row,col sep=comma]{#2};
+  \end{axis}}
+\pairs{14}{\EV/paired_sharpening.csv}
+\pairs{97}{\EV/paired_activation.csv}
+% seeds and differences are printed from the same tables that place the marks
+\pgfplotstableread[col sep=comma]{\EV/paired_sharpening.csv}\tabA
+\pgfplotstableread[col sep=comma]{\EV/paired_activation.csv}\tabB
+\newcommand{\signed}[1]{\pgfmathprintnumber[fixed,fixed zerofill,precision=2,print sign]{#1}}
+\foreach \r in {0,...,3}{
+  \pgfmathsetmacro{\Y}{26*(1-(\r+.6)/4.1)-1}
+  \pgfplotstablegetelem{\r}{seed}\of\tabA\node[anchor=base east] at (10.5,\Y) {\pgfplotsretval};
+  \pgfplotstablegetelem{\r}{delta}\of\tabA\let\d\pgfplotsretval\node[anchor=base east] at (87,\Y) {\signed{\d}};
+  \pgfplotstablegetelem{\r}{delta}\of\tabB\let\d\pgfplotsretval\node[anchor=base east] at (170,\Y) {\signed{\d}};}
+\node[anchor=base east] at (10.5,27.4) {seed};
+\node[anchor=base east] at (87,27.4) {$\Delta$};\node[anchor=base east] at (170,27.4) {$\Delta$};
+\foreach \X/\l/\p/\q/\o in {14/(a)/no sharpening/unsharp mask/34,97/(b)/ReLU/Leaky ReLU/21}{
+  \node[anchor=base west] at (\X,33.4) {\pan{\l}};
+  \draw[line width=.65pt] (\X+7.4,34.4) circle (.6);\node[anchor=base west] at (\X+9,33.4) {\p};
+  \fill[learn] (\X+\o,34.4) circle (.62);\node[anchor=base west] at (\X+\o+1.6,33.4) {\q};}
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,14 @@
+stage	output_CxHxW	kernel	stride	padding	trainable
+input	3x66x200	-	-	-	0
+concat[R,G,B,E]	4x66x200	3 (fixed)	1	replicate 1	0
+conv1+ELU	24x31x98	5	2	0	2424
+conv2+ELU	36x14x47	5	2	0	21636
+conv3+ELU	48x5x22	5	2	0	43248
+conv4+ELU	64x3x20	3	1	0	27712
+conv5+ELU	64x1x18	3	1	0	36928
+flatten	1152	-	-	-	0
+fc1+ELU	100	-	-	-	115300
+fc2+ELU	50	-	-	-	5050
+fc3+ELU	10	-	-	-	510
+fc4 (linear)	1	-	-	-	11
+total					252819

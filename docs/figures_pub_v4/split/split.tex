@@ -1,0 +1,43 @@
+% Temporal strips (schematic widths), one enlarged block boundary, and the row-to-view expansion.
+\documentclass[border=.6mm]{standalone}
+\input{docs/figures_pub_v4/style.tex}
+\begin{document}
+\begin{tikzpicture}
+\def\b{7.6}\def\xo{18}
+\tikzset{tr/.style={draw=ink,line width=.4pt,fill=white},te/.style={draw=ink,line width=.4pt,fill=ink!72},
+  va/.style={draw=ink,line width=.4pt,preaction={fill=learnA},pattern={Lines[angle=45,distance=1.1mm,line width=.45pt]},pattern color=learn},
+  cut/.style={fill=hair!45}}
+% ---- strips
+\foreach \y/\t in {47/Lake,39.5/Mountain}{
+  \node[anchor=west] at (0,\y+2.2) {\t};
+  \foreach \i in {0,...,19}{\path[tr] ({\xo+\i*\b},\y) rectangle ++(\b,4.4);}
+  \foreach \i in {3,10,17}{\path[va] ({\xo+\i*\b},\y) rectangle ++(\b,4.4);}
+  \foreach \i in {5,12,19}{\path[te] ({\xo+\i*\b},\y) rectangle ++(\b,4.4);}}
+\foreach \i in {0,3,5,10,12,17,19}{\node[anchor=base,font=\sm] at ({\xo+(\i+.5)*\b},52.6) {\i};}
+\node[anchor=base west,font=\sm] at (0,52.6) {block};
+\node[anchor=base west] at (0,58.6) {\pan{(a)} blocks in recording order};\draw[flow] (47,59.5)--(58,59.5);
+\foreach \X/\s/\t in {92/tr/train (14),118/va/validation (3),149/te/test (3)}{\path[\s] (\X,58.2) rectangle ++(6,2.8);\node[anchor=base west] at (\X+7,58.6) {\t};}
+% ---- (b) one boundary enlarged
+\draw[thinrule,second] ({\xo+2.6*\b},39.5)--(4,27) ({\xo+3.4*\b},39.5)--(76,27);
+\path[tr] (4,18) rectangle (40,27);\path[va] (40,18) rectangle (76,27);
+\path[cut] (28,18) rectangle (52,27);
+\draw[line width=.4pt] (4,18) rectangle (76,27) (40,18)--(40,27);
+\draw[line width=.4pt,densely dashed] (28,18)--(28,27) (52,18)--(52,27);
+\node at (16,22.5) {train};\node[fill=white,inner sep=.7mm] at (64,22.5) {validation};
+\node at (34,22.5) {30 rows};\node at (46,22.5) {30 rows};
+\draw[brace,decoration={mirror}] (28.2,17)--node[below=1.8mm]{discarded at every block end}(51.8,17);
+\node[anchor=base west] at (0,1) {\pan{(b)} one block boundary; rows below 1 mph also removed};
+
+% ---- (c) rows to views
+\newcommand{\cam}[3]{\node[anchor=south west] at (#1,#2){\includegraphics[width=16mm]{\EV/cam_#3.png}};}
+\path[tr] (92,19.8) rectangle ++(10,2.6);\node[anchor=north] at (97,18.6) {training row};
+\draw[flow] (103,21.1)--(109.6,21.1);
+\cam{110.5}{17.1}{left}\cam{128}{17.1}{center}\cam{145.5}{17.1}{right}
+\foreach \X/\t in {118.5/left,136/center,153.5/right}{\node[anchor=base,font=\sm] at (\X,26.3) {\t};}
+\node[anchor=west] at (162.4,21.1) {3 views};
+\path[va] (92,8.6) rectangle ++(5,2.6);\path[te] (97,8.6) rectangle ++(5,2.6);\node[anchor=north] at (97,7.5) {held-out row};
+\draw[flow] (103,9.9)--(127.1,9.9);\cam{128}{5.9}{center}
+\node[anchor=west] at (162.4,9.9) {1 view};
+\node[anchor=base west] at (90,1) {\pan{(c)} camera views taken from one row};
+\end{tikzpicture}
+\end{document}

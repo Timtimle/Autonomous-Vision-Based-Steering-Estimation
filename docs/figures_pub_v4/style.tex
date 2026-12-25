@@ -1,0 +1,40 @@
+% Shared type, colour and line conventions for the v4 figures (input before \begin{document}).
+% Paths are relative to the repository root: build with build.sh or run pdflatex there.
+\newcommand{\EV}{docs/figures_pub_v4/evidence}
+\newcommand{\SAMPLES}{docs/figures/samples}
+% One sans family for text and mathematics; 8 pt labels and 7 pt secondary labels at 170 mm.
+\usepackage[T1]{fontenc}
+\usepackage[scaled=.92]{helvet}
+\renewcommand\familydefault{\sfdefault}
+\usepackage{amsmath,graphicx}
+\usepackage[helvet]{sfmath}
+% Minus and multiplication signs from Helvetica itself, so that they match the digits.
+\DeclareSymbolFont{hvsymbols}{TS1}{phv}{m}{n}
+\DeclareMathSymbol{-}{\mathbin}{hvsymbols}{"3D}
+\DeclareMathSymbol{\times}{\mathbin}{hvsymbols}{"D6}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,decorations.pathreplacing,patterns,patterns.meta}
+\definecolor{ink}{HTML}{1A1A1A}
+\definecolor{second}{HTML}{555555}
+\definecolor{hair}{HTML}{B8B8B8}
+\definecolor{learn}{HTML}{2C5583}     % trainable layers, vision path
+\definecolor{learnA}{HTML}{D5E0EC}
+\definecolor{learnB}{HTML}{9DB6D1}
+\definecolor{learnC}{HTML}{5E86B0}
+\definecolor{fixed}{HTML}{A84B12}     % fixed Sobel branch, always paired with a dash pattern
+\definecolor{fixedA}{HTML}{F4E4D8}
+\newcommand{\lab}{\fontsize{8.7}{10.2}\selectfont}
+\newcommand{\sm}{\fontsize{7.6}{8.9}\selectfont}
+\newcommand{\dimsz}{\fontsize{7.6}{8.9}\selectfont}
+\newcommand{\pan}[1]{{\lab\bfseries #1}}
+\newcommand{\by}{\ensuremath{{\times}}}
+\AtBeginDocument{\color{ink}\lab}
+\tikzset{x=1mm,y=1mm,every node/.style={inner sep=0pt,outer sep=0pt,align=center},
+  line cap=butt,line join=miter,
+  flow/.style={-{Latex[length=1.7mm,width=1.15mm]},line width=.55pt,ink},
+  plain/.style={line width=.55pt,ink},
+  fixflow/.style={-{Latex[length=1.7mm,width=1.15mm]},line width=.6pt,fixed,densely dashed},
+  fixline/.style={line width=.6pt,fixed,densely dashed},
+  thinrule/.style={line width=.3pt,hair},
+  lead/.style={line width=.3pt,ink},
+  brace/.style={line width=.45pt,decorate,decoration={brace,amplitude=1.1mm}}}

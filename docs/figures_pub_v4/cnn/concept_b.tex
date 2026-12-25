@@ -1,0 +1,50 @@
+% Concept B. Volumes drawn with PlotNeuralNet's Box primitive (commit e96bc85, MIT, unmodified copy in
+% plotneuralnet/), with this model's true H, W and C, an own projection, palette, branch and head.
+\documentclass[border=.6mm]{standalone}
+\input{docs/figures_pub_v4/style.tex}
+\usetikzlibrary{quotes,positioning}
+\makeatletter\input{docs/figures_pub_v4/cnn/plotneuralnet/Box.sty}\makeatother
+\begin{document}
+\begin{tikzpicture}[x={(1mm,0mm)},y={(0mm,1mm)},z={(-.46mm,-.40mm)}]
+% \vol{name}{x}{y}{channel widths}{H}{W}{fill}: 0.12 mm per pixel
+\newcommand{\vol}[7]{\pgfmathsetmacro{\hh}{max(#5*.12,.24)}\pgfmathsetmacro{\ww}{#6*.12}
+  \pic[draw=ink,line width=.3pt] at (#2,#3,0) {Box={name=#1,scale=1,width={#4},height=\hh,depth=\ww,fill=#7,opacity=1}};}
+\def\yt{44}\def\yb{17}
+\useasboundingbox (-3.6,-3.2) rectangle (173.6,57.2);
+\vol{rgb}{6}{\yt}{1.1,1.1,1.1}{66}{200}{white}
+\vol{y}{6}{\yb}{1.1}{66}{200}{fixedA}
+\vol{g}{27}{\yb}{1.1,1.1}{66}{200}{fixedA}
+\vol{e}{48}{\yb}{1.1}{66}{200}{fixedA}
+\vol{cat}{46.6}{\yt}{1.1,1.1,1.1}{66}{200}{white}
+\vol{cate}{49.9}{\yt}{1.1}{66}{200}{fixedA}
+\vol{a}{68}{\yt}{2.9}{31}{98}{learnA}
+\vol{b}{83.5}{\yt}{4.3}{14}{47}{learnA}
+\vol{c}{98}{\yt}{5.8}{5}{22}{learnA}
+\vol{d}{112}{\yt}{7.7}{3}{20}{learnA}
+\vol{f}{127.5}{\yt}{7.7}{1}{18}{learnA}
+\foreach \p/\sa/\q/\sb in {cate/6.2/a/3.3,a/3.3/b/2.1,b/2.1/c/1.3,c/1.3/d/1.3,d/1.3/f/1.3}{
+  \draw[flow] ($(\p-east)+(\sa,0)$)--($(\q-west)+(-\sb,0)$);}
+\draw[flow] ($(rgb-east)+(6.2,0)$)--node[above=.8mm]{RGB unchanged}($(cat-west)+(-6.2,0)$);
+\draw[fixflow] (7.4,\yt-10)--(7.4,\yb+9.6);
+\draw[fixflow] ($(y-east)+(6.2,0)$)--($(g-west)+(-6.2,0)$);
+\draw[fixflow] ($(g-east)+(6.2,0)$)--($(e-west)+(-6.2,0)$);
+\draw[fixflow] (48.8,\yb+9.6)--(48.8,\yt-10);
+\foreach \X/\t in {6/{grayscale $Y$},27.5/{$G_x,\,G_y$},48/{magnitude $E$}}{\node[anchor=base] at (\X,\yb-12.6) {\t};}
+\draw[fixed,line width=.5pt] (0,2.2)--(0,1.2)--(56,1.2)--(56,2.2);
+\node[anchor=base,text=fixed] at (28,-1.8) {fixed Sobel branch, non-trainable};
+\node[anchor=base] at (7.6,\yt+10.2) {RGB, $3\by66\by200$};
+\node[anchor=base] at (48.8,\yt+10.2) {$[R,G,B,E]$, $4\by66\by200$};
+\foreach \X/\t/\d in {69.4/conv1/{$24\by31\by98$},85.6/conv2/{$36\by14\by47$},100.9/conv3/{$48\by5\by22$},115.8/conv4/{$64\by3\by20$},131.3/conv5/{$64\by1\by18$}}{
+  \node[anchor=base] at (\X,\yt-12.4) {\t};\node[anchor=base,font=\dimsz] at (\X,\yt-15.8) {\d};}
+\draw[brace] (64.5,\yt+7.4)--node[above=1.6mm]{$5\by5$, stride 2, ELU}(107,\yt+7.4);
+\draw[brace] (110,\yt+7.4)--node[above=1.6mm]{$3\by3$, stride 1, ELU}(138,\yt+7.4);
+\draw[flow] ($(f-east)+(1.3,0)$)--(141.4,\yt);
+\foreach \X/\h/\t in {142.4/17/1152,150/10/100,157/5/50,164/1/10}{
+  \pic[draw=ink,line width=.3pt] at (\X,\yt,0) {Box={name=v,scale=1,width={1.4},height=\h,depth=1.6,fill=learnB,opacity=1}};
+  \node[anchor=base,font=\dimsz] at (\X+.7,\yt-15.8) {\t};}
+\foreach \X in {144.6,152.2,159.2}{\draw[flow] (\X,\yt)--++(4.6,0);}
+\draw[flow] (166.2,\yt)--++(3.4,0) node[right=.5mm]{$\hat u$};
+\node[anchor=base] at (143.1,\yt-12.4) {flatten};\node[anchor=base] at (157.7,\yt-12.4) {FC, ELU};
+\node[anchor=base east] at (171,\yt-24) {252,819 trainable parameters};
+\end{tikzpicture}
+\end{document}

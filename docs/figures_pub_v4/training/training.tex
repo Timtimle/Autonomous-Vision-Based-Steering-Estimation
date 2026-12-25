@@ -1,0 +1,33 @@
+% Reads simulator_experiments/nvidia_sobel_recovery/history.csv directly. No smoothing.
+\documentclass[border=.6mm]{standalone}
+\input{docs/figures_pub_v4/style.tex}
+\usepackage{pgfplots,pgfplotstable}
+\input{docs/figures_pub_v4/plots.tex}
+\def\H{simulator_experiments/nvidia_sobel_recovery/history.csv}
+\begin{document}
+\begin{tikzpicture}
+\pgfplotsset{ep/.style={xmin=0,xmax=24.6,xtick={1,5,10,15,20,24},xlabel={epoch},height=42mm,
+  xlabel style={at={(axis description cs:.5,-.13)},anchor=north}}}
+\begin{axis}[ep,name=a,at={(0,0)},width=58mm,ymin=.108,ymax=.195,ytick={.12,.14,.16,.18},yticklabel style={/pgf/number format/.cd,fixed,fixed zerofill,precision=2}]
+\draw[second,densely dashed,line width=.45pt] (axis cs:17,.108)--(axis cs:17,.195);
+\addplot[ink,line width=.7pt,mark=*,mark size=1pt] table[x=epoch,y=train_loss,col sep=comma]{\H};
+\end{axis}
+\begin{axis}[ep,name=b,at={(80mm,0)},width=66mm,ymin=.1,ymax=.42,ytick={.1,.2,.3,.4},yticklabel style={/pgf/number format/.cd,fixed,fixed zerofill,precision=1}]
+\draw[second,densely dashed,line width=.45pt] (axis cs:17,.1)--(axis cs:17,.42);
+\addplot[fixed,line width=.6pt,mark=triangle*,mark size=1.35pt,mark options={solid}] table[x=epoch,y=turn_mae,col sep=comma]{\H};
+\addplot[second,line width=.6pt,densely dotted,mark=*,mark size=1.05pt,mark options={solid,draw=second,fill=white,line width=.4pt}] table[x=epoch,y=mae,col sep=comma]{\H};
+\addplot[second,line width=.6pt,densely dashed,mark=square*,mark size=1pt,mark options={solid,draw=second,fill=white,line width=.4pt}] table[x=epoch,y=straight_mae,col sep=comma]{\H};
+\addplot[learn,line width=1pt,mark=*,mark size=1.15pt] table[x=epoch,y=balanced_mae,col sep=comma]{\H};
+\addplot[only marks,mark=o,mark size=2.5pt,mark options={line width=.7pt,ink}] table[x=epoch,y=balanced_mae,col sep=comma,
+  restrict expr to domain={\thisrow{epoch}}{17:17}]{\H};
+\node[anchor=west,text=fixed] at (axis cs:24.9,.306) {turn};
+\node[anchor=west,text=learn] at (axis cs:24.9,.224) {\textbf{balanced}};
+\node[anchor=west,text=second] at (axis cs:24.9,.196) {overall};
+\node[anchor=west,text=second] at (axis cs:24.9,.127) {straight};
+\node[anchor=west] at (axis cs:17.5,.385) {epoch 17, lowest};
+\node[anchor=west] at (axis cs:17.5,.36) {balanced MAE};
+\end{axis}
+\node[anchor=base west] at (-9,45) {\pan{(a)} training loss (Smooth L1)};
+\node[anchor=base west] at (72,45) {\pan{(b)} validation MAE};
+\end{tikzpicture}
+\end{document}

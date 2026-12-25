@@ -1,0 +1,11 @@
+% Archived overlays are inserted as committed; nothing is recoloured or regenerated.
+\documentclass[border=.6mm]{standalone}
+\input{docs/figures_pub_v4/style.tex}
+\begin{document}
+\begin{tikzpicture}
+\foreach \n/\l/\t [count=\k from 0] in {road-000430/a/frame 430,overlay-000430/b/archived estimate,road-000780/c/frame 780,overlay-000780/d/archived estimate}{
+  \pgfmathsetmacro{\X}{42.8*\k+(\k>1?1.4:0)}
+  \node[anchor=south west] at (\X,0){\includegraphics[width=41.4mm]{\SAMPLES/\n.jpg}};
+  \node[anchor=base west] at (\X,-3.6) {\pan{(\l)} \t};}
+\end{tikzpicture}
+\end{document}

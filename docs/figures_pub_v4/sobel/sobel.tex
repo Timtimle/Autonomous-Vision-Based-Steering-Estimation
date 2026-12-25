@@ -1,0 +1,29 @@
+% All panels come from frame 011290. One column width per panel, so panel heights show the crop and the resize.
+\documentclass[border=.6mm]{standalone}
+\input{docs/figures_pub_v4/style.tex}
+\begin{document}
+\begin{tikzpicture}
+\def\W{55}                                       % panel width; pitch 57.5
+\newcommand{\im}[4]{\node[anchor=south west] at (#1,#2){\includegraphics[width=#3mm]{\EV/#4.png}};}
+\def\ya{31.5}
+\im{0}{\ya}{55}{frame}\im{57.5}{\ya}{55}{roi}\im{115}{\ya}{55}{rgb}
+% crop row 40 of 160 meets the top edge of panel (b), because both panels share width and baseline
+\draw[white,line width=1.1pt] (0,\ya+20.625)--(55,\ya+20.625);
+\draw[ink,line width=.6pt,densely dashed] (0,\ya+20.625)--(57.5,\ya+20.625);
+\draw[lead,{Latex[length=1.2mm,width=.9mm]}-{Latex[length=1.2mm,width=.9mm]}] (58.6,\ya+20.9)--(58.6,\ya+27.5);
+\node[anchor=west,font=\sm] at (59.8,\ya+24.2) {top 25\,\% discarded (rows 0--39)};
+\node[anchor=south west,font=\sm] at (115,\ya+19) {area interpolation, then $/255$};
+\newcommand{\capt}[3]{\node[anchor=base west] at (#1,#2) {#3};}
+\capt{0}{\ya-3.6}{\pan{(a)} camera frame, $160\by320$}
+\capt{57.5}{\ya-3.6}{\pan{(b)} road region, $120\by320$}
+\capt{115}{\ya-3.6}{\pan{(c)} network RGB, $66\by200$}
+\im{0}{4}{55}{abs_gx}\im{57.5}{4}{55}{abs_gy}\im{115}{4}{55}{edge}
+\capt{0}{.4}{\pan{(d)} $|G_x|$}\capt{57.5}{.4}{\pan{(e)} $|G_y|$}
+\capt{115}{.4}{\pan{(f)} $E$, input channel 4}
+\newcommand{\kmat}[2]{\node[anchor=north east,font=\fontsize{10}{11}\selectfont] at (#1,3) {$\tfrac14\!\left[\begin{smallmatrix}#2\end{smallmatrix}\right]$};}
+\kmat{55}{-1&0&1\\-2&0&2\\-1&0&1}
+\kmat{112.5}{-1&-2&-1\\0&0&0\\1&2&1}
+\shade[left color=black,right color=white] (152.5,.1) rectangle (167.5,2.1);\draw[line width=.3pt] (152.5,.1) rectangle (167.5,2.1);
+\node[anchor=base east,font=\sm] at (151.6,.4) {0};\node[anchor=base west,font=\sm] at (168.3,.4) {1};
+\end{tikzpicture}
+\end{document}

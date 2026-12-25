@@ -1,0 +1,10 @@
+% Left: current v3. Right: v4 candidate. Both at 120 mm.
+\documentclass[border=4mm]{standalone}
+\input{docs/figures_pub_v4/style.tex}
+\begin{document}
+\newcommand{\p}[1]{\raisebox{-\height}{\includegraphics[width=120mm]{docs/figures_pub_v3/#1/#1.pdf}}&\raisebox{-\height}{\includegraphics[width=120mm]{docs/figures_pub_v4/#1/#1.pdf}}\\[6mm]}
+\begin{tabular}{@{}c@{\hspace{12mm}}c@{}}
+\textbf{current v3}&\textbf{v4 candidate}\\[3mm]
+\p{cnn}\p{system}\p{sobel}\p{recovery}\p{split}\p{training}\p{validation}\p{sullychen}\p{simulator}\p{segmentation}
+\end{tabular}
+\end{document}

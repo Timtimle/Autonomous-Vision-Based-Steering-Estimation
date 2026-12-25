@@ -1,0 +1,10 @@
+% Assembly only: finished PDFs are placed at exact print width, never redrawn.
+\documentclass[border=4mm]{standalone}
+\input{docs/figures_pub_v4/style.tex}
+\begin{document}
+\newcommand{\f}[1]{\parbox{89mm}{\sm\color{second}#1\\[1.5mm]\includegraphics[width=89mm]{docs/figures_pub_v4/#1/#1.pdf}\rule[-7mm]{0pt}{7mm}}\\}
+\begin{tabular}[t]{@{}l@{\hspace{8mm}}l@{}}
+\begin{tabular}[t]{@{}l@{}}\f{cnn}\f{system}\f{sobel}\f{recovery}\end{tabular}&
+\begin{tabular}[t]{@{}l@{}}\f{split}\f{training}\f{validation}\f{sullychen}\f{simulator}\f{segmentation}\end{tabular}
+\end{tabular}
+\end{document}

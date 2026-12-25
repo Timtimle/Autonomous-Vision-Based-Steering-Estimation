@@ -1,0 +1,29 @@
+% Three panels, each 0.024 wide at the same mm per unit, so distances compare across panels.
+\documentclass[border=.6mm]{standalone}
+\input{docs/figures_pub_v4/style.tex}
+\usepackage{pgfplots,pgfplotstable}
+\input{docs/figures_pub_v4/plots.tex}
+\def\V{\EV/validation.csv}
+\begin{document}
+\begin{tikzpicture}
+\pgfplotsset{dots/.style={width=35mm,height=33mm,ymin=.45,ymax=4.6,y dir=reverse,axis y line=none,axis x line*=bottom,
+  xticklabel style={/pgf/number format/.cd,fixed,fixed zerofill,precision=2},xmajorgrids,grid style={hair!55,line width=.3pt},
+  every axis plot/.append style={only marks,mark size=1.7pt}}}
+% \panel{x}{column}{xmin}{xmax}{ticks}{row of minimum}
+\newcommand{\panel}[6]{\begin{axis}[dots,at={(#1mm,0)},xmin=#3,xmax=#4,xtick={#5}]
+  \addplot[mark=*,mark options={line width=.65pt,draw=ink,fill=white},nodes near coords={\pgfmathprintnumber[fixed,fixed zerofill,precision=4]{\pgfplotspointmeta}},
+    point meta=x,every node near coord/.append style={font=\sm,anchor=south,yshift=1.05mm,fill=white,inner sep=.3mm}]
+    table[x=#2,y=row,col sep=comma]{\V};
+  \addplot[mark=*,mark options={learn,line width=.65pt}] table[x=#2,y=row,col sep=comma,restrict expr to domain={\thisrow{row}}{#6:#6}]{\V};
+\end{axis}}
+\panel{54}{overall}{.190}{.214}{.19,.20,.21}{2}
+\panel{94.5}{turn}{.288}{.312}{.29,.30,.31}{3}
+\panel{135}{balanced}{.204}{.228}{.21,.22}{2}
+\foreach \X/\l/\t in {54/(a)/overall,94.5/(b)/turn,135/(c)/balanced}{\node[anchor=base west] at (\X,35.6) {\pan{\l} \t};}
+\foreach \y/\t/\s in {1/Custom RGB/{scratch, epoch 15 of 22},2/Custom + Sobel/{scratch, epoch 19 of 26},3/Custom + Sobel + recovery/{fine-tuned, epoch 7 of 8},4/NVIDIA + Sobel + recovery/{scratch, epoch 17 of 24}}{
+  \pgfmathsetmacro{\Y}{33*(1-(\y-.45)/4.15)}
+  \node[anchor=base west] at (0,\Y+.2) {\t};
+  \node[anchor=base west,font=\sm,text=second] at (0,\Y-3.2) {\s};}
+\node[anchor=north] at (112,-5.6) {validation MAE (normalized steering)};
+\end{tikzpicture}
+\end{document}

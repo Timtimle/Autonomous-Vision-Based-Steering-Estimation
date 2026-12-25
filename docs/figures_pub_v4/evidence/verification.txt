@@ -1,0 +1,64 @@
+numpy 2.5.3, opencv 5.0.0; PyTorch not used
+ok    checkpoint sha256 88d64738e209e229ba798838e7502209dc0586ba02cfabc9353821d2fb4f4c24
+ok    weight shapes match src/model.py; no Sobel tensor is stored in the checkpoint
+ok    trainable parameters 252,819
+ok    five convolutions: 5x5 stride 2 (x3), 3x3 stride 1 (x2), padding 0
+ok    ELU after 5 convolutions and 3 hidden dense layers; no pooling, no normalisation
+ok    last layer is linear, no output activation
+ok    Sobel kernels are a fixed, non-persistent buffer divided by 4
+ok    Y=0.299R+0.587G+0.114B; replicate pad 1; E=clamp(sqrt(Gx^2+Gy^2),0,1); concat [R,G,B,E]
+ok    frame 011290 is 320x160
+ok    crop row 40; 320x120 -> 200x66
+ok    Conv1 input 4x66x200
+ok    feature maps 24x31x98, 36x14x47, 48x5x22, 64x3x20, 64x1x18, flatten 1152
+note  NumPy forward pass on 011290: -0.10194159; PyTorch value recorded in v3: -0.10194157
+ok    output agrees with the recorded PyTorch trace, |diff| = 1.49e-08
+ok    RGB vs PyTorch Conv1 input recorded in v3: max |diff| = 0.00e+00
+ok    gray vs PyTorch Conv1 input recorded in v3: max |diff| = 0.00e+00
+ok    Gx vs PyTorch Conv1 input recorded in v3: max |diff| = 0.00e+00
+ok    Gy vs PyTorch Conv1 input recorded in v3: max |diff| = 0.00e+00
+ok    E vs PyTorch Conv1 input recorded in v3: max |diff| = 5.96e-08
+ok    edge.png equals model input channel 4 up to 8-bit rounding
+note  |Gx| max 0.4438, |Gy| max 0.6264, unclipped magnitude max 0.6504; pixels clipped: 0
+ok    speed knots
+ok    drive.py: maximum target 30 mph
+ok    drive.py: lag trigger: inference >= 100 ms or gap >= 130 ms
+ok    drive.py: lag window 2 s
+ok    drive.py: lag cap 13 mph
+ok    drive.py: rise limit 5 mph/s
+ok    drive.py: rise limit credits at most 0.25 s per update
+ok    drive.py: throttle = clip(0.25 (target - speed), -1, 1)
+ok    drive.py: steering clipped to [-1, 1]
+ok    drive.py: STUCK condition
+ok    drive.py: STUCK after 4 s
+ok    drive.py: only the image enters the CNN
+ok    STUCK is evaluated after the command is sent: warning and log flag only
+ok    notebook: 20 consecutive blocks per track
+ok    notebook: validation blocks 3, 10, 17
+ok    notebook: test blocks 5, 12, 19
+ok    notebook: 30 rows trimmed at each block end
+ok    notebook: speed >= 1 mph
+ok    notebook: side-camera correction 0.20
+ok    notebook: left +0.20
+ok    notebook: right -0.20
+ok    notebook: validation uses centre images only
+ok    notebook: dx uniform integer in [-16, 16]
+ok    notebook: shift p = 0.7
+ok    notebook: flip p = 0.5, any camera
+ok    notebook: 0.01 per pixel
+ok    notebook: shift applies to centre views only
+ok    notebook: replicated border
+ok    notebook: final clip
+note  public driving logs are not in the repository: simulator row counts cannot be recomputed
+ok    camera triplet shares one timestamp
+ok    shift is a pure 14 px translation with replicated border
+ok    labels +0.05, -0.15, -0.35, -0.29, +0.29
+ok    public_3cam_scratch: balanced = (straight + turn)/2 in all 22 rows
+ok    public_3cam_sobel: balanced = (straight + turn)/2 in all 26 rows
+ok    sobel_recovery: balanced = (straight + turn)/2 in all 8 rows
+ok    nvidia_sobel_recovery: balanced = (straight + turn)/2 in all 24 rows
+ok    selected epochs 15, 19, 7, 17 (minimum balanced MAE)
+ok    deployed run: epoch 17 of 24; 7 epochs without improvement ended training
+note  sharpening: paired difference mean -0.0312, sample SD 0.4827, improved 2/4
+note  activation: paired difference mean -0.9903, sample SD 1.4365, improved 3/4
+note  control 10.5062 +/- 0.2217; unsharp 10.4751 +/- 0.2839; roi40 10.6743 +/- 1.5714; roi40_leaky 9.6840 +/- 0.3095

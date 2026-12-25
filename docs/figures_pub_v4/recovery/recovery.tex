@@ -1,0 +1,30 @@
+% Three aligned columns: camera offsets act outward from the center view, augmentation runs left to right.
+\documentclass[border=.6mm]{standalone}
+\input{docs/figures_pub_v4/style.tex}
+\begin{document}
+\begin{tikzpicture}
+\def\W{46}\def\P{62}                              % panel width and column pitch
+\newcommand{\im}[3]{\node[anchor=south west] at (#1*\P,#2){\includegraphics[width=\W mm]{\EV/#3.png}};}
+% steering-target scale below a panel: {column}{y}{value}{text}
+\newcommand{\target}[4]{\begin{scope}[shift={({#1*\P+\W/2},#2)}]
+  \draw[line width=.35pt,second] (-20,0)--(20,0) (0,-.9)--(0,.9) (-20,-.5)--(-20,.5) (20,-.5)--(20,.5);
+  \fill[learn] ({#3*50},0) circle (.85);
+  \node[anchor=north] at ({#3*50},-1.4) {#4};\end{scope}}
+\def\ya{41}\def\yb{7.5}
+\im{0}{\ya}{cam_left}\im{1}{\ya}{cam_center}\im{2}{\ya}{cam_right}
+\foreach \c/\t in {0/left camera,1/center camera,2/right camera}{\node[anchor=base] at ({\c*\P+\W/2},\ya+24.4) {\t};}
+\draw[flow] (61.2,\ya+11.5)--node[above=.9mm]{$+0.20$}(46.8,\ya+11.5);
+\draw[flow] (108.8,\ya+11.5)--node[above=.9mm]{$-0.20$}(123.2,\ya+11.5);
+\target{0}{\ya-2.4}{.05}{$+0.05$}\target{1}{\ya-2.4}{-.15}{$y=-0.15$}\target{2}{\ya-2.4}{-.35}{$-0.35$}
+\im{0}{\yb}{aug_center}\im{1}{\yb}{aug_shift}\im{2}{\yb}{aug_flip}
+\foreach \c/\t in {0/{center view at $66\by200$},1/translated,2/reflected}{\node[anchor=base] at ({\c*\P+\W/2},\yb+16.6) {\t};}
+\draw[flow] (46.8,\yb+7.6)--node[above=.9mm]{\sm$\Delta x{=}{-}14$ px}node[below=1mm]{$+\,0.01\,\Delta x$}(61.2,\yb+7.6);
+\draw[flow] (108.8,\yb+7.6)--node[above=.9mm]{reflect}node[below=1mm]{$y\mapsto-y$}(123.2,\yb+7.6);
+% true extent of the replicated border: 14 of 200 columns
+\draw[line width=.45pt] (108-3.22,\yb+15.6)--++(0,.9)-|(108,\yb+15.6);
+\draw[line width=.45pt] (124,\yb+15.6)--++(0,.9)-|(124+3.22,\yb+15.6);
+\target{0}{\yb-2.4}{-.15}{$-0.15$}\target{1}{\yb-2.4}{-.29}{$-0.29$}\target{2}{\yb-2.4}{.29}{$+0.29$}
+\node[anchor=base west] at (0,\ya+29.6) {\pan{(a)} synchronized cameras: fixed target offsets};
+\node[anchor=base west] at (0,\yb+22) {\pan{(b)} recovery augmentation of the center view};
+\end{tikzpicture}
+\end{document}

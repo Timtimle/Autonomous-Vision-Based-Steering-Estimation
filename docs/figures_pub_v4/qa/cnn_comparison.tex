@@ -1,0 +1,16 @@
+% The three concepts and the previous architecture figures, all at 160 mm.
+\documentclass[border=4mm]{standalone}
+\input{docs/figures_pub_v4/style.tex}
+\begin{document}
+\newcommand{\f}[2]{\parbox{160mm}{\lab #1\\[1.5mm]\includegraphics[width=160mm]{docs/#2}\rule[-8mm]{0pt}{8mm}}\\}
+\begin{tabular}[t]{@{}l@{\hspace{12mm}}l@{}}
+\begin{tabular}[t]{@{}l@{}}
+\f{concept A, one plane per feature map (selected)}{figures_pub_v4/cnn/cnn.pdf}
+\f{concept B, PlotNeuralNet volumes}{figures_pub_v4/cnn/concept_b.pdf}
+\f{concept C, flat plate}{figures_pub_v4/cnn/concept_c.pdf}\end{tabular}&
+\begin{tabular}[t]{@{}l@{}}
+\f{current v3}{figures_pub_v3/cnn/cnn.pdf}
+\f{legacy, PlotNeuralNet (docs/figures)}{figures/nvidia_sobel_cnn.pdf}
+\f{v2}{figures_pub_v2/cnn/cnn.pdf}\end{tabular}
+\end{tabular}
+\end{document}

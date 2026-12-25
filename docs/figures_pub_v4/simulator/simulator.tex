@@ -1,0 +1,13 @@
+% Committed closed-loop frames, unretouched, about 200 px per inch at 170 mm.
+\documentclass[border=.6mm]{standalone}
+\input{docs/figures_pub_v4/style.tex}
+\begin{document}
+\begin{tikzpicture}
+\foreach \n/\l [count=\k from 0] in {031970/a,033850/b,011290/c,022570/d}{
+  \pgfmathsetmacro{\X}{42.8*\k+(\k>1?1.4:0)}
+  \node[anchor=south west] at (\X,0){\includegraphics[width=41.4mm]{\SAMPLES/\n.jpg}};
+  \node[anchor=base west] at (\X,-3.6) {\pan{(\l)}};}
+\foreach \X/\t in {0/Lake Track,87/Mountain Track}{
+  \draw[line width=.45pt] (\X,22.6)--++(84.2,0);\node[anchor=base] at (\X+42.1,24) {\t};}
+\end{tikzpicture}
+\end{document}
