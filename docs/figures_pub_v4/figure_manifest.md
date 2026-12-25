@@ -1,6 +1,6 @@
-# Figure set v4: review candidates
+# Publication figures v4
 
-Status: **candidate, awaiting visual approval.** The README and methodology still use [v3](../figures_pub_v3/figure_manifest.md). Nothing in the earlier folders was changed. Scientific baseline: commit `d1636b0`.
+Current set, used by the [README](../../README.md) and the [methodology](../methodology.md). It replaces [v3](../figures_pub_v3/figure_manifest.md), which is preserved unchanged with all earlier folders. Scientific baseline: commit `d1636b0`.
 
 [Design review and inventory](design_review.md) · [Verification log](evidence/verification.txt) · [160 mm sheet](qa/contact_160mm.png) · [Grayscale](qa/contact_160mm_gray.png) · [89 mm sheet](qa/contact_89mm.png) · [CNN comparison](qa/cnn_comparison.png) · [v3 against v4](qa/before_after.png)
 

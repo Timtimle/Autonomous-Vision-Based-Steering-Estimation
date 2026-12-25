@@ -1,10 +1,10 @@
-# Design review, v4 candidates
+# Design review, v4
 
 [Manifest and captions](figure_manifest.md) · [160 mm](qa/contact_160mm.png) · [grayscale](qa/contact_160mm_gray.png) · [89 mm](qa/contact_89mm.png) · [CNN comparison](qa/cnn_comparison.png) · [v3 against v4](qa/before_after.png)
 
 ## Inventory and decisions
 
-The repository holds four earlier generations: `docs/figures` (original), `docs/figures_pub`, `docs/figures_pub_v2` and `docs/figures_pub_v3`. The README and methodology use v3. All v3 numbers that were checked agree with the source, so the reasons below are visual unless stated.
+The repository holds four earlier generations: `docs/figures` (original), `docs/figures_pub`, `docs/figures_pub_v2` and `docs/figures_pub_v3`. The README and methodology used v3 before this set. All v3 numbers that were checked agree with the source, so the reasons below are visual unless stated.
 
 | v3 figure (tool) | Problem | Decision |
 |---|---|---|
@@ -70,7 +70,7 @@ Each render was opened at full size, at 160 mm, at 89 mm and in grayscale.
 | Training | that loss keeps falling after the balanced error stops improving | plain paper plots | Straight error added, so the balanced mean is visible. Direct labels | Replace |
 | Validation | that differences are small and no configuration wins every metric | dot plots | Same units in all panels. Each run's training history is stated | Replace |
 | SullyChen | whether every seed moved the same way | paired dot plots | One shared scale, and broken markers are gone | Replace |
-| Simulator | that the two tracks look very different | U-Net style restraint | Frames near 200 px per inch in one strip | Either. v3's 2 × 2 grid shows more detail in the README |
+| Simulator | that the two tracks look very different | U-Net style restraint | Frames near 200 px per inch in one strip | Replace. v3's 2 × 2 grid stays available where larger frames are needed |
 | Segmentation | how the archived estimate failed near an obstacle | as above | Smaller, clearly archived | Supplement only |
 
 Corrections made after looking at renders: a macro clash that printed wrong tensor sizes, hairlines that merged conv stacks into solid blocks at low resolution, a math minus sign that read as a dash, connector lines visible through open markers, labels touching lines in the CNN and system figures, and kernels too small to read.
