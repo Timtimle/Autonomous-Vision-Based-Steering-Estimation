@@ -1,0 +1,27 @@
+\documentclass[border=2mm]{standalone}
+\input{../style.tex}
+\input{../plots.tex}
+\begin{document}
+\begin{tikzpicture}[x=1mm,y=1mm]
+\pgfplotstableread[col sep=comma]{../../../simulator_experiments/nvidia_sobel_recovery/history.csv}\history
+\pgfplotstablegetelem{16}{balanced_mae}\of\history
+\edef\minimum{\pgfplotsretval}
+\pgfplotsset{trajectory/.style={width=128mm,height=29mm,xmin=1,xmax=24,
+ xtick={1,4,8,12,17,20,24},ymajorgrids,yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2,/pgf/number format/fixed zerofill}}}
+\node[tag] at (0,82){\textcolor{teal}{a}\quad Training loss};
+\node[anchor=east] at (128,82){Smooth L1};
+\begin{axis}[trajectory,at={(0,45mm)},anchor=south west,ymin=.11,ymax=.195,ytick={.12,.15,.18}]
+\draw[rust,dashed] (axis cs:17,.11)--(axis cs:17,.195);
+\addplot[ink,line width=.85pt,mark=*,mark size=1.2pt] table[x=epoch,y=train_loss]{\history};
+\end{axis}
+\node[tag] at (0,33){\textcolor{teal}{b}\quad Validation error};
+\node[anchor=east] at (128,33){Balanced MAE};
+\begin{axis}[trajectory,at={(0,0)},anchor=south west,ymin=.21,ymax=.265,ytick={.21,.23,.25},xlabel=Epoch,xlabel style={yshift=-2mm}]
+\draw[rust,dashed] (axis cs:17,.21)--(axis cs:17,.265);
+\addplot[teal,line width=.9pt,mark=*,mark size=1.35pt] table[x=epoch,y=balanced_mae]{\history};
+\draw[rust,fill=white,line width=1.15pt] (axis cs:17,\minimum) circle[radius=1.2mm];
+\node[anchor=east,text=rust] at (axis cs:16.4,.242){Minimum at epoch 17};
+\node[anchor=west,text=rust] at (axis cs:17.6,.242){\pgfmathprintnumber[fixed,precision=5]{\minimum}};
+\end{axis}
+\end{tikzpicture}
+\end{document}

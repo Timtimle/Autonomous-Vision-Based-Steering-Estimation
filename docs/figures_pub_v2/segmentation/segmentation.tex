@@ -1,0 +1,17 @@
+\documentclass[border=2mm]{standalone}
+\input{../style.tex}
+
+\begin{document}
+\begin{tikzpicture}[x=1mm,y=1mm]
+\node[tag] at (0,72){\textcolor{teal}{a}\enspace Visible road};
+\node[tag] at (79,72){\textcolor{teal}{b}\enspace Obstructed view};
+\node[anchor=east,font=\sm] at (75,72){000430};
+\node[anchor=east,font=\sm] at (154,72){000780};
+\sample{37.5}{49}{75}{road-000430}
+\sample{116.5}{49}{75}{road-000780}
+\sample{37.5}{9.5}{75}{overlay-000430}
+\sample{116.5}{9.5}{75}{overlay-000780}
+\node[tag] at (0,-14){Archived estimates};
+\node[anchor=east] at (154,-14){Excluded from deployed steering};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,14 @@
+\documentclass[border=2mm]{standalone}
+\input{../style.tex}
+
+\begin{document}
+\begin{tikzpicture}[x=1mm,y=1mm]
+\newcommand{\scene}[5]{\sample{#1}{#2}{75}{#3}
+\node[tag] at (#1-37.5,#2+23){\textcolor{teal}{#4}\enspace #5};
+\node[anchor=east,font=\sm,text=soft] at (#1+37.5,#2+23){#3};}
+\scene{37.5}{47}{031970}{a}{Lakeside approach}
+\scene{116.5}{47}{033850}{b}{Open shoreline}
+\scene{37.5}{0}{011290}{c}{Road beyond a crest}
+\scene{116.5}{0}{022570}{d}{Shadow across a bend}
+\end{tikzpicture}
+\end{document}

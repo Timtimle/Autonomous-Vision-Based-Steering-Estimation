@@ -1,0 +1,37 @@
+\documentclass[border=2mm]{standalone}
+\input{../style.tex}
+\input{../plots.tex}
+\begin{document}
+\begin{tikzpicture}[x=1mm,y=1mm]
+\sample{15}{65}{26}{011290}
+\node[font=\hd] at (15,54){Simulator};
+\draw[vec,line width=.95pt] (29,65)--(41,65);
+\node[above,font=\sm] at (35,67){Frame};
+\node at (53,65){\textbf{Road crop}\\Resize};
+\draw[vec,line width=.95pt] (65,65)--(75,65);
+\node[font=\hd] at (84,65){CNN};
+\draw[vec,line width=.95pt] (93,65)--(104,65);
+\node at (116,65){\textbf{Clip}\\$[-1,1]$};
+\draw[vec,line width=.95pt] (127,65)--(155,65);
+\node[above,font=\hd] at (141,67){Steering};
+\fill (132,65) circle (.7);
+\draw[edgeflow] (132,65)--(132,49)--(55,49)--(55,43);
+\node[fill=white,inner xsep=1.5mm,text=teal] at (93,49){Absolute steering};
+\begin{axis}[at={(29mm,13mm)},anchor=south west,width=47mm,height=24mm,
+ xmin=0,xmax=1,ymin=6,ymax=32,xtick={0,.3,.6,1},ytick={8,16,30},
+ ymajorgrids,title={Target speed (mph)},title style={font=\sm,yshift=-1mm}]
+\addplot[teal,line width=1pt,mark=*,mark size=1.15pt] table[col sep=comma,x=absolute_command,y=target_mph]{../evidence/speed.csv};
+\end{axis}
+\draw[edgeflow] (78,25)--(84,25);
+\node at (97,25){Lag cap\\Rise limit};
+\draw[edgeflow] (109,25)--(115,25);
+\node at (125,25){\textbf{Speed}\\\textbf{control}};
+\draw[vec] (136,25)--(155,25);
+\node[font=\sm] at (144,32){Throttle\\or brake};
+\draw[vec,soft] (15,50)--(15,2)--(125,2)--(125,19);
+\node[fill=white,inner xsep=2mm] at (68,2){Measured speed};
+\draw[fine] (155,65)--(155,-7)--(-2,-7)--(-2,65)--(1.5,65);
+\fill (155,25) circle (.6);
+\node[fill=white,inner xsep=2mm] at (74,-7){Commands to simulator};
+\end{tikzpicture}
+\end{document}

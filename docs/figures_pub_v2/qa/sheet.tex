@@ -1,0 +1,21 @@
+\documentclass[border=5mm]{standalone}
+\usepackage{graphicx,xcolor}
+\definecolor{muted}{HTML}{465862}
+\newcommand{\proof}[2]{\begin{minipage}[t]{\proofwidth}
+\noindent\textcolor{muted}{\sffamily\bfseries #1}\par\vspace{1.2mm}
+\hrule height .35pt\vspace{2mm}
+\noindent\includegraphics[width=\linewidth]{../#2/#2.pdf}
+\end{minipage}}
+\newcommand{\pair}[4]{\hbox{\proof{#1}{#2}\hspace{7mm}\proof{#3}{#4}}}
+\begin{document}
+\vbox{\offinterlineskip
+\pair{05 \quad Deployed architecture}{cnn}{07 \quad Training and selection}{training}
+\vskip 6mm
+\pair{01 \quad Simulator observations}{simulator}{03 \quad Image processing}{sobel}
+\vskip 6mm
+\pair{02 \quad Feedback and control}{system}{06 \quad Dataset protocol}{split}
+\vskip 6mm
+\pair{04 \quad Recovery augmentation}{recovery}{10 \quad Historical segmentation}{segmentation}
+\vskip 6mm
+\pair{08 \quad Simulator validation}{validation}{09 \quad Paired road-image experiments}{sullychen}}
+\end{document}

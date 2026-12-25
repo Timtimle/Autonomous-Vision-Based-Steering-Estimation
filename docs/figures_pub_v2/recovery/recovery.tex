@@ -1,0 +1,25 @@
+\documentclass[border=2mm]{standalone}
+\input{../style.tex}
+
+\begin{document}
+\begin{tikzpicture}[x=1mm,y=1mm]
+\panel{72}{a}{Synchronized cameras}
+\node[anchor=east] at (154,72){Recorded steering $y=-0.15$};
+\foreach \x/\name/\lab/\val in {23/left/Left/+0.05,77/center/Center/-0.15,131/right/Right/-0.35}{
+\evpic{\x}{51}{46}{\name}
+\node at (\x,62){\lab\enspace $\val$};}
+\draw[vec] (75,42)--(75,38)--node[fill=white,inner xsep=2mm,text=teal]{$y+0.20$}(23,38)--(23,42);
+\draw[vec] (79,42)--(79,38)--node[fill=white,inner xsep=2mm,text=teal]{$y-0.20$}(131,38)--(131,42);
+\draw[faint] (0,32)--(154,32);
+\panel{26}{b}{Center-view recovery}
+\node[anchor=east] at (154,26){Example shift $\Delta x=-14$ px};
+\evpic{21}{10}{42}{original}
+\evpic{77}{10}{42}{shifted}
+\evpic{133}{10}{42}{mirrored}
+\draw[vec] (43,10)--(55,10) node[midway,above=1.4mm,teal]{$-0.14$};
+\draw[vec] (99,10)--(111,10) node[midway,above=1.4mm,teal]{$\times(-1)$};
+\node at (21,-2){Original\enspace $-0.15$};
+\node at (77,-2){Shift left\enspace $-0.29$};
+\node at (133,-2){Reflect\enspace $+0.29$};
+\end{tikzpicture}
+\end{document}

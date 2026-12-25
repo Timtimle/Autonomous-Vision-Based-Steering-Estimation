@@ -1,0 +1,44 @@
+\documentclass[border=2mm]{standalone}
+\input{../style.tex}
+
+\begin{document}
+\begin{tikzpicture}[x=1mm,y=1mm]
+\panel{70}{a}{Ordered blocks per track}
+\node[anchor=east] at (154,70){Block index, starting at zero};
+\foreach \i in {0,1,2,4,6,7,8,9,11,13,14,15,16,18}{
+\pgfmathsetmacro{\x}{7.7*\i}
+\fill[rulegray!54] (\x,55) rectangle +(7.35,8);
+\node[font=\sm] at (\x+3.675,59){\i};}
+\foreach \i in {3,10,17}{
+\fill[teal] (7.7*\i,55) rectangle +(7.35,8);
+\node[font=\sm\bfseries,white] at (7.7*\i+3.675,59){\i};}
+\foreach \i in {5,12,19}{
+\draw[ink,fill=white,line width=.8pt] (7.7*\i,55) rectangle +(7.35,8);
+\node[font=\sm] at (7.7*\i+3.675,59){\i};
+\draw[ink,line width=.8pt] (7.7*\i,56) -- +(7.35,0);}
+\fill[rulegray!54] (0,46) rectangle +(7,4);
+\fill[teal] (53,46) rectangle +(7,4);
+\draw[ink,line width=.8pt] (114,46) rectangle +(7,4);
+\draw[ink,line width=.8pt] (114,47)--+(7,0);
+\node[anchor=west] at (10,48){14 train};
+\node[anchor=west] at (63,48){3 validation};
+\node[anchor=west] at (124,48){3 test};
+\draw[faint] (0,42)--(154,42);
+\panel{36}{b}{Within each block}
+\node[anchor=east] at (154,36){Recording rows before camera expansion};
+\draw[line width=1pt] (1,28)--(153,28);
+\foreach \x in {1,38,116,153}{\draw[line width=.8pt] (\x,26)--(\x,30);}
+\draw[white,line width=1.5pt] (2,28)--(37,28) (117,28)--(152,28);
+\draw[rust,dashed,line width=1pt] (2,28)--(37,28) (117,28)--(152,28);
+\node at (19,22){Trim 30 rows};
+\node at (77,22){Keep speed $\geq 1$ mph};
+\node at (135,22){Trim 30 rows};
+\draw[fine] (77,18.5)--(77,15)-|(34,11);
+\draw[fine] (77,15)-|(120,11);
+\node at (34,7){\textbf{Training row}};
+\node at (120,7){\textbf{Validation or test row}};
+\foreach \x/\name in {10/Left,34/Center,58/Right,120/Center}{
+\node[teal] at (\x,-1){\name};}
+\draw[soft] (34,4)--(34,2.5) (10,1.8)--(10,2.5)--(58,2.5)--(58,1.8) (120,4)--(120,1.8);
+\end{tikzpicture}
+\end{document}

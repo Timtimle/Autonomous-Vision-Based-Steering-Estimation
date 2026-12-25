@@ -1,0 +1,7 @@
+qa/.build/
+*.aux
+*.log
+*.xdv
+!evidence/planes.npz
+qa/old.png
+qa/current.png

@@ -1,0 +1,65 @@
+\documentclass[border=2mm]{standalone}
+\input{../style.tex}
+
+\begin{document}
+\begin{tikzpicture}[x=1mm,y=1mm]
+% NCHW in ../evidence/model_architecture.tsv. Square-root spatial scale, linear depth.
+\node[tag] at (0,101){NvidiaSobelCNN};
+\node[anchor=east,font=\hd] at (154,101){252,819 trainable parameters};
+\draw[faint] (0,97.3)--(154,97.3);
+\evpic{13}{87}{26}{rgb}
+\node at (13,79){$3\times66\times200$};
+\draw[vec] (26,87)--(30,87)|-(126,93);
+\fill (30,87) circle (.65);
+\node[fill=white,inner xsep=2mm] at (76,93){RGB unchanged};
+\draw[edgeflow] (30,87)|-(36,82);
+\node[teal] at (44,82){Gray};
+\draw[edgeflow] (51,82)--(56,82);
+\node[teal] at (70,82){Sobel $G_x,G_y$};
+\draw[edgeflow] (84,82)--(89,82);
+\node[teal] at (103,82){Magnitude $E$};
+\draw[edgeflow] (117,82)--(121,82)|-(126,87);
+\draw[teal,line width=.5pt] (36,78)--(36,76.8)--(117,76.8)--(117,78);
+\node[teal,fill=white,inner xsep=1.4mm,font=\sm\bfseries] at (76,76.8){FIXED / NON-TRAINABLE};
+\node at (141,90){\textbf{Concatenate}\\$[R,G,B,E]$};
+\node at (141,81){$4\times66\times200$};
+\draw[fine,soft] (141,78)--(141,72)--(14,72)--(14,64);
+\node[anchor=east,fill=white,inner xsep=1mm,font=\sm] at (123,72){$C\times H\times W$};
+% width and height represent spatial axes. Recession represents channel count.
+\newcommand{\tensor}[5]{
+\begin{scope}[shift={(#1,55)}]
+\pgfmathsetmacro{\w}{.93*sqrt(#4)}
+\pgfmathsetmacro{\h}{1.15*sqrt(#3)}
+\pgfmathsetmacro{\d}{.07*#2}
+\coordinate (a) at ({-\w-\d},{-\h-.58*\d});
+\coordinate (b) at ({\w-\d},{-\h-.58*\d});
+\coordinate (c) at ({\w-\d},{\h-.58*\d});
+\coordinate (f) at ({-\w-\d},{\h-.58*\d});
+\coordinate (v) at ({\w+\d},{\h+.58*\d});
+\draw[fill=teal!11] (f)--(c)--(v)--({-\w+\d},{\h+.58*\d})--cycle;
+\draw[fill=teal!70] (c)--(b)--({\w+\d},{-\h+.58*\d})--(v)--cycle;
+\draw[fill=teal!28] (a)--(b)--(c)--(f)--cycle;
+\node[font=\bfseries] at (0,-11){Conv #5};
+\node at (0,-16){$#2\times#3\times#4$};
+\end{scope}}
+\tensor{14}{24}{31}{98}{1}
+\tensor{45}{36}{14}{47}{2}
+\tensor{76}{48}{5}{22}{3}
+\tensor{107}{64}{3}{20}{4}
+\tensor{138}{64}{1}{18}{5}
+\foreach \x/\y in {27/34,56/66,86/96,118/127}{\draw[vec] (\x,55)--(\y,55);}
+\foreach \x/\k/\s in {14/5/2,45/5/2,76/5/2,107/3/1,138/3/1}{
+\node[font=\sm] at (\x,34){$\k\times\k$, $s=\s$};
+\node[teal,font=\sm\bfseries] at (\x,29){ELU};}
+\draw[fine,soft] (148,55)--(154,55)--(154,24)--(14,24)--(14,18);
+\node[fill=white,inner xsep=2mm,font=\sm] at (82,24){Valid convolutions \quad $\cdot$ \quad No pooling};
+\foreach \x/\barheight/\lab/\sublabel in {14/7/Flatten/{1,152},45/5.5/FC 100/ELU,76/4.1/FC 50/ELU,107/2.3/FC 10/ELU}{
+\draw[fill=rust!28] (\x-1.25,10-\barheight) rectangle (\x+1.25,10+\barheight);
+\node[font=\bfseries] at (\x,0){\lab};
+\node at (\x,-5){\sublabel};}
+\foreach \x in {14,45,76,107}{\draw[vec] (\x+3,10)--(\x+28,10);}
+\fill[rust] (138,10) circle (1.25);
+\node[font=\bfseries] at (138,0){Linear 1};
+\node at (138,-5){Steering $\hat y$};
+\end{tikzpicture}
+\end{document}

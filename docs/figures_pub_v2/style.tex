@@ -1,0 +1,22 @@
+\usepackage{amsmath,graphicx,tikz}
+\usetikzlibrary{arrows.meta,calc}
+\definecolor{ink}{HTML}{182B38}
+\definecolor{soft}{HTML}{435B66}
+\definecolor{teal}{HTML}{006E69}
+\definecolor{rust}{HTML}{A34119}
+\definecolor{rulegray}{HTML}{ACBAC0}
+\renewcommand\familydefault{\sfdefault}
+\newcommand{\sm}{\fontsize{9.5}{11}\selectfont}
+\newcommand{\reg}{\fontsize{10.5}{12}\selectfont}
+\newcommand{\hd}{\fontsize{11.7}{13}\selectfont\bfseries}
+\AtBeginDocument{\color{ink}\reg}
+\tikzset{every node/.style={inner sep=0pt,outer sep=0pt,align=center},
+ vec/.style={-{Stealth[length=2mm,width=1.45mm]},line width=.68pt},
+ fine/.style={-{Stealth[length=1.7mm,width=1.3mm]},line width=.5pt},
+ edgeflow/.style={vec,teal},
+ faint/.style={rulegray,line width=.48pt},
+ tag/.style={font=\hd,anchor=west}}
+\newcommand{\picat}[4]{\node at (#1,#2){\includegraphics[width=#3mm]{#4}};}
+\newcommand{\sample}[4]{\picat{#1}{#2}{#3}{../../figures/samples/#4.jpg}}
+\newcommand{\evpic}[4]{\picat{#1}{#2}{#3}{../evidence/#4.png}}
+\newcommand{\panel}[3]{\node[tag] at (0,#1){\textcolor{teal}{#2}\quad #3};}

@@ -1,0 +1,27 @@
+\documentclass[border=2mm]{standalone}
+\input{../style.tex}
+\input{../plots.tex}
+\begin{document}
+\begin{tikzpicture}[x=1mm,y=1mm]
+\panel{61}{a}{Sharpening at 25\% crop}
+\node[tag] at (82,61){\textcolor{teal}{b}\quad Activation at 40\% crop};
+\node[anchor=west] at (0,52){$\circ$ Control\quad \textcolor{teal}{$\bullet$ Unsharp}};
+\node[anchor=west] at (82,52){$\circ$ ReLU\quad \textcolor{teal}{$\bullet$ Leaky ReLU}};
+\newcommand{\paired}[5]{
+\pgfplotstableread[col sep=comma]{../evidence/#1.csv}\pairs
+\begin{axis}[at={(#2mm,0)},anchor=south west,width=56mm,height=44mm,
+ xmin=#3,xmax=#4,ymin=.5,ymax=4.5,y dir=reverse,axis y line=none,axis x line*=bottom,
+ xtick={#5},ytick={1,2,3,4},yticklabels={42,123,2026,3407},ytick style={draw=none},
+ xmajorgrids,xticklabel style={yshift=-1mm,font=\sm,/pgf/number format/fixed,/pgf/number format/precision=1}]
+\pgfplotsinvokeforeach{0,1,2,3}{
+\pgfplotstablegetelem{##1}{before}\of\pairs\edef\oldval{\pgfplotsretval}
+\pgfplotstablegetelem{##1}{after}\of\pairs\edef\newval{\pgfplotsretval}
+\edef\pairline{\noexpand\draw[ink,line width=.85pt] (axis cs:\oldval,##1+1)--(axis cs:\newval,##1+1);}\pairline}
+\addplot[only marks,ink,mark=*,mark options={fill=white,line width=.85pt},mark size=2.5pt] table[x=before,y=row]{\pairs};
+\addplot[only marks,teal,mark=*,mark size=2.5pt] table[x=after,y=row]{\pairs};
+\end{axis}}
+\paired{sharpen}{14}{10}{10.9}{10,10.3,10.6,10.9}
+\paired{activation}{96}{9}{13.25}{9,10,11,12,13}
+\foreach \y/\seed in {38.5/42,27.5/123,16.5/2026,5.5/3407}{\node[anchor=east] at (11,\y){\seed};\node[anchor=east] at (93,\y){\seed};}\node at (76,-13){SullyChen minimum validation MAE by seed \quad $\leftarrow$ Lower is better};
+\end{tikzpicture}
+\end{document}

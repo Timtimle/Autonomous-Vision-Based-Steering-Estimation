@@ -1,0 +1,28 @@
+\documentclass[border=2mm]{standalone}
+\input{../style.tex}
+\input{../plots.tex}
+\begin{document}
+\begin{tikzpicture}[x=1mm,y=1mm]
+\pgfplotstableread[col sep=comma]{../evidence/validation.csv}\runs
+\node[tag] at (0,61){Validation MAE};
+\node[anchor=east] at (154,61){At minimum balanced error \quad $\leftarrow$ Lower is better};
+\draw[faint] (0,56)--(154,56);
+\node[anchor=west,font=\bfseries] at (0,49){Configuration};
+\foreach \y/\name in {40/Custom RGB,29/Custom Sobel,18/{Custom Sobel + rec.},7/{NVIDIA Sobel + rec.}}{
+\node[anchor=west] at (0,\y){\name};}
+\newcommand{\stripplot}[6]{
+\node[font=\bfseries] at (#1+15,49){#2};
+\begin{axis}[at={(#1mm,1.5mm)},anchor=south west,width=30mm,height=44mm,
+ xmin=#4,xmax=#5,ymin=.5,ymax=4.5,y dir=reverse,axis y line=none,axis x line*=bottom,
+ xtick={#4,#5},ytick=\empty,xticklabel style={font=\sm,/pgf/number format/fixed,/pgf/number format/precision=3,/pgf/number format/fixed zerofill}]
+\pgfplotsinvokeforeach{1,2,3,4}{\draw[faint] (axis cs:#4,##1)--(axis cs:#5,##1);}
+\addplot[only marks,ink,mark=*,mark size=2pt] table[x=#3,y=row]{\runs};
+\addplot[only marks,teal,mark=diamond*,mark size=4pt,restrict y to domain=#6:#6] table[x=#3,y=row]{\runs};
+\end{axis}}
+\stripplot{43}{Overall}{mae}{.190}{.210}{2}
+\stripplot{83}{Turn}{turn}{.290}{.310}{3}
+\stripplot{123}{Balanced}{balanced}{.206}{.226}{2}
+\node[anchor=west,font=\sm] at (0,-11){rec. = recovery};
+\node[anchor=east,font=\sm] at (154,-11){\textcolor{teal}{\tikz\fill (0,0)--(1mm,1.3mm)--(2mm,0)--(1mm,-1.3mm)--cycle;} Column minimum \quad Each axis spans 0.020};
+\end{tikzpicture}
+\end{document}
