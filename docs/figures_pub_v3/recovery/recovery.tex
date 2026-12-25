@@ -1,0 +1,21 @@
+\documentclass[border=1.7mm]{standalone}
+\input{../style.tex}
+
+\begin{document}
+\begin{tikzpicture}[x=1mm,y=1mm]
+\foreach \x/\id/\lbl/\val/\ex/\target in {25/left/Left/+0.05/original/-0.15,79/center/Centre/-0.15/shifted/-0.29,133/right/Right/-0.35/mirrored/+0.29}{
+\sample{\x}{0}{50}{\id_2026_12_19_23_45_43_128}
+\node at (\x,16){\textbf{\lbl}\enspace $\val$};
+\ev{\x}{-33}{37}{\ex}
+\node at (\x,-43){$\target$};}
+\draw[link,cool] (77,-14)--(77,-18)--(25,-18)--(25,-14) ;
+\draw[link,cool] (81,-14)--(81,-18)--(133,-18)--(133,-14);
+\node[fill=white,inner sep=1mm,text=cool] at (51,-18){$+0.20$};
+\node[fill=white,inner sep=1mm,text=cool] at (107,-18){$-0.20$};
+\draw[flow] (45,-33)--(59,-33) node[midway,above=1mm,font=\sm]{$-14$ px};
+\draw[flow] (99,-33)--(113,-33) node[midway,above=1mm,font=\sm]{Flip};
+\node[font=\sm] at (52,-37){$-0.14$};
+\node[font=\sm] at (106,-37){$y\mapsto-y$};
+\node[font=\sm] at (25,-24){Centre crop};
+\end{tikzpicture}
+\end{document}

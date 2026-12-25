@@ -1,0 +1,28 @@
+\documentclass[border=1.7mm]{standalone}
+\input{../style.tex}
+\input{../plots.tex}
+\begin{document}
+\begin{tikzpicture}[x=1mm,y=1mm]
+\pgfplotstableread[col sep=comma]{../../../simulator_experiments/nvidia_sobel_recovery/history.csv}\history
+\pgfplotsset{timeplot/.style={width=64mm,height=46mm,xmin=1,xmax=24,xtick={1,6,12,17,24},ymin=0,ymajorgrids,xlabel=Epoch,xlabel style={yshift=-1.2mm},anchor=south west}}
+\node[tag] at (0,52){(a) Training loss};
+\node[tag] at (84,52){(b) Validation MAE};
+\begin{axis}[timeplot,at={(0,0)},ymax=.21,ytick={0,.05,.1,.15,.2}]
+\draw[quiet,dashed] (axis cs:17,0)--(axis cs:17,.21);
+\addplot[ink,line width=.95pt,mark=*,mark size=1.15pt] table[x=epoch,y=train_loss]{\history};
+\node at (axis cs:8,.085){Smooth L1};
+\node[anchor=west] at (axis cs:17.5,.186){Selected};
+\end{axis}
+\pgfplotstablegetelem{16}{balanced_mae}\of\history
+\edef\best{\pgfplotsretval}
+\begin{axis}[timeplot,at={(84mm,0)},ymax=.43,ytick={0,.1,.2,.3,.4},
+legend style={draw=none,font=\sm,at={(.50,.19)},anchor=center,legend columns=3,column sep=1mm}]
+\draw[quiet,dashed] (axis cs:17,0)--(axis cs:17,.43);
+\addplot[warm,dashed,mark=triangle*,mark size=1.45pt,line width=.8pt] table[x=epoch,y=turn_mae]{\history};
+\addplot[cool,mark=*,mark size=1.3pt,line width=1pt] table[x=epoch,y=balanced_mae]{\history};
+\addplot[ink,mark=square,mark size=1.1pt,line width=.6pt] table[x=epoch,y=mae]{\history};
+\draw[ink,line width=.75pt] (axis cs:17,\best) circle[radius=1.14mm];
+\legend{Turn,Balanced,Overall}
+\end{axis}
+\end{tikzpicture}
+\end{document}

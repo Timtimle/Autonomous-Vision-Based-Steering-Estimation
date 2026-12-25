@@ -1,0 +1,30 @@
+\documentclass[border=1.7mm]{standalone}
+\input{../style.tex}
+\usetikzlibrary{quotes,3d}
+\input{../qa/.build/Box.sty}
+\begin{document}
+\begin{tikzpicture}[x=1mm,y=1mm]
+\node[tag] at (0,40){Outside};
+\node at (39,40){Crop, resize, RGB / 255};
+\draw[ruleline] (67,35)--(67,45);
+\node[tag] at (72,40){Fixed branch};
+\node at (116,40){Gray $\to (G_x,G_y)\to E$};
+\ev{16}{27}{28}{rgb}
+\draw[flow] (31,27)--(108,27) node[midway,above=1mm]{RGB preserved};
+\draw[flow,cool] (49,27)--(49,34)--(116,34)--(116,30);
+\node at (131,27){Join $[R,G,B,E]$};
+\draw[link] (146,27)--(154,27)--(154,19)--(12,19)--(12,14);
+\begin{scope}[z={(-.46mm,-.22mm)}]
+\foreach \pos/\thick/\high/\deep/\labeltext/\dims in {
+12/1/18/32/Input/{4,66,200},40/5/11/23/Conv1/{24,31,98},66/7/7/16/Conv2/{36,14,47},91/9/4/11/Conv3/{48,5,22},116/12/3/10/Conv4/{64,3,20},142/12/1/9/Conv5/{64,1,18}}{
+\pic[draw=cool,line width=.42pt] at (\pos-\thick/2,0) {Box={name=f,height=\high,depth=\deep,width={\thick},scale=1,opacity=1,fill=cool!13}};
+\node[font=\bfseries] at (\pos,-17){\labeltext};
+\node at (\pos,-22){$(\dims)$};}
+\end{scope}
+\foreach \x in {22,49,75,100,126}{\draw[flow] (\x,0)--++(8,0);}
+\node at (62,-29){$5\times5$ / 2 + ELU};
+\node at (129,-29){$3\times3$ / 1 + ELU};
+\draw[ruleline] (0,-33)--(155,-33);
+\node at (78,-39){Flatten 1152 $\to$ FC 100 $\to$ FC 50 $\to$ FC 10 $\to$ Linear 1 \quad\textbf{252,819 trainable}};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,47 @@
+\documentclass[border=1.7mm]{standalone}
+\input{../style.tex}
+\input{../plots.tex}
+\begin{document}
+\begin{tikzpicture}[x=1mm,y=1mm]
+\node[tag] at (0,14){Image steering};
+\node at (82,14){NvidiaSobelCNN};
+\draw[ruleline] (48,8)--(48,10)--(115,10)--(115,8);
+\ev{9}{0}{18}{frame}
+\draw[flow] (19,0)--(24,0);
+\node at (34,0){Road crop\\Resize, scale};
+\draw[flow] (45,0)--(79,0) node[midway,above=1mm]{RGB};
+\fill (48,0) circle(.6);
+\draw[link,cool] (48,0)--(48,-9)--(53,-9);
+\node[text=cool] at (64,-9){Fixed Sobel};
+\draw[link,cool] (75,-9)--(89,-9) node[midway,above=1mm]{$E$}--(89,-3);
+\node at (89,0){$[R,G,B,E]$};
+\draw[flow] (99,0)--(103,0);
+\node[font=\hd] at (109,0){CNN};
+\draw[flow] (115,0)--(120,0);
+\node at (130,0){Clip to\\$[-1,1]$};
+\draw[flow] (138,0)--(156,0)--(156,-35);
+\node[anchor=east] at (153,-19){Steering $u$};
+\draw[link] (145,0)--(145,-15)--(42,-15)--(42,-26);
+\fill (145,0) circle(.55);
+\node[anchor=west,fill=white,inner sep=1mm] at (67,-15){$|u|$};
+\node[tag] at (0,-21){Speed target (mph)};
+\begin{axis}[at={(3mm,-53mm)},anchor=south west,width=40mm,height=25mm,xmin=0,xmax=1,ymin=0,ymax=32,ytick={0,10,20,30},xtick={0,.3,.6,1},xlabel={$|u|$},xlabel style={yshift=-1mm}]
+\addplot[cool,mark=*,mark size=1.25pt,line width=.95pt] table[col sep=comma,x=absolute_command,y=target_mph]{../evidence/speed.csv};
+\end{axis}
+\draw[flow] (45,-39)--(51,-39);
+\node at (60,-39){Lag cap\\13 mph};
+\draw[flow] (68,-39)--(73,-39);
+\node at (85,-39){Limit rise to\\5 mph/s};
+\draw[flow] (97,-39)--(102,-39);
+\node at (117,-39){$0.25(v_t-v)$\\Clip to $[-1,1]$};
+\draw[flow] (131,-39)--(145,-39);
+\node[font=\hd] at (155,-39){Simulator};
+\node at (138,-31){Throttle\\or brake};
+\draw[link,quiet] (155,-44)--(155,-67)--(-6,-67)--(-6,0)--(-1,0);
+\node[fill=white,inner sep=1mm] at (48,-67){Next frame};
+\draw[link,quiet] (117,-67)--(117,-45);
+\node[anchor=east] at (114,-58){Measured speed $v$};
+\draw[link,dashed,quiet] (141,-39)--(141,-54);
+\node[font=\sm] at (141,-59){STUCK monitor\\Log only};
+\end{tikzpicture}
+\end{document}

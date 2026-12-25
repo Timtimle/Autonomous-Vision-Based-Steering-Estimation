@@ -1,0 +1,17 @@
+\documentclass[border=1.7mm]{standalone}
+\input{../style.tex}
+
+\begin{document}
+\begin{tikzpicture}[x=1mm,y=1mm]
+\ev{19.5}{6}{39}{frame}
+\draw[white,dashed,line width=.8pt] (0,10.875)--(39,10.875);
+\ev{67.5}{6}{52}{roi}
+\ev{126.5}{6}{59}{rgb}
+\node at (19.5,-7.5){\textbf{(a)} Frame};
+\node at (67.5,-7.5){\textbf{(b)} Road crop};
+\node at (126.5,-7.5){\textbf{(c)} Resized RGB};
+\foreach \x/\y/\id/\txt in {38/-26/gray/{\textbf{(d)} Grayscale},118/-26/gx/{\textbf{(e)} Signed $G_x$},38/-61/gy/{\textbf{(f)} Signed $G_y$},118/-61/edge/{\textbf{(g)} Edge magnitude $E$}}{
+\ev{\x}{\y}{76}{\id}
+\node at (\x,\y-16){\txt};}
+\end{tikzpicture}
+\end{document}

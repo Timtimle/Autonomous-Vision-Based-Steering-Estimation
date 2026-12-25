@@ -1,0 +1,14 @@
+\documentclass[border=1.7mm]{standalone}
+\input{../style.tex}
+
+\begin{document}
+\begin{tikzpicture}[x=1mm,y=1mm]
+\node[tag] at (0,26){(a) Recorded frame};
+\node[tag] at (80,26){(b) Historical estimate};
+\foreach \y/\id in {2/000430,-39/000780}{
+\sample{39}{\y}{78}{road-\id}
+\sample{119}{\y}{78}{overlay-\id}
+\node[anchor=east,text=quiet,font=\sm] at (-2,\y){\id};}
+\node[anchor=east,font=\sm] at (158,26){Road mask and lines};
+\end{tikzpicture}
+\end{document}

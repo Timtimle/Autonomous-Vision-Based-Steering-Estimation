@@ -1,0 +1,39 @@
+torch 2.7.1+cu118, OpenCV 4.11.0, numpy 2.1.2
+best_model.pth sha256 88d64738e209e229ba798838e7502209dc0586ba02cfabc9353821d2fb4f4c24
+NvidiaSobelCNN(
+  (features): Sequential(
+    (0): Conv2d(4, 24, kernel_size=(5, 5), stride=(2, 2))
+    (1): ELU(alpha=1.0)
+    (2): Conv2d(24, 36, kernel_size=(5, 5), stride=(2, 2))
+    (3): ELU(alpha=1.0)
+    (4): Conv2d(36, 48, kernel_size=(5, 5), stride=(2, 2))
+    (5): ELU(alpha=1.0)
+    (6): Conv2d(48, 64, kernel_size=(3, 3), stride=(1, 1))
+    (7): ELU(alpha=1.0)
+    (8): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1))
+    (9): ELU(alpha=1.0)
+    (10): Flatten(start_dim=1, end_dim=-1)
+  )
+  (regressor): Sequential(
+    (0): Linear(in_features=1152, out_features=100, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=100, out_features=50, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=50, out_features=10, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=10, out_features=1, bias=True)
+  )
+)
+trainable 252819
+011290.jpg raw -0.10194157063961029
+Sobel buffer tensor([[[[-0.2500,  0.0000,  0.2500],
+          [-0.5000,  0.0000,  0.5000],
+          [-0.2500,  0.0000,  0.2500]]],
+
+
+        [[[-0.2500, -0.5000, -0.2500],
+          [ 0.0000,  0.0000,  0.0000],
+          [ 0.2500,  0.5000,  0.2500]]]])
+Conv1 input exactly equals concatenation of x and reconstructed E.
+Gx, Gy preview encodes [-1,1] at [0,255]. Other scalar PNGs use [0,1].
+See planes.npz for unquantized float32 arrays (NCHW, G order x then y).

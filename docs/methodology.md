@@ -1,6 +1,6 @@
 # Experimental protocol and evidence
 
-[Project overview](../README.md) · [Network accounting](#network-accounting) · [Reproduction](#reproduction) · [Figure sources](figures_pub_v2/figure_manifest.md) · [Scientific audit](figures_pub_v2/evidence/audit.md)
+[Project overview](../README.md) · [Network accounting](#network-accounting) · [Reproduction](#reproduction) · [Figure sources](figures_pub_v3/figure_manifest.md) · [Scientific audit](figures_pub_v3/evidence/audit.md)
 
 The real-road experiments predict labels on the SullyChen scale. The simulator uses normalized steering commands. Within each section, a history row contains measurements at one epoch. Validation selects the checkpoint and any available test scores are reported separately.
 
@@ -49,9 +49,9 @@ The archived training scripts use Huber loss (δ = 10), Adam at 0.001, batches o
 
 Unsharp masking improved two seeds and worsened two. Its gain was 1.0 with a 3 × 3 blur and σ = 0.8. The gamma experiment explicitly sets 0.8 while the standalone function defaults to 0.7. Comparing ROI25 control with ROI40 LeakyReLU changes both crop and activation. At fixed ROI40 the LeakyReLU run improved three of four seeds. The small sample and large ReLU variance limit attribution. [Filter code](../src/dip/preprocess.py) · [Regressor experiment](../experiments/sullychen/train_leaky.py)
 
-![Paired seeds comparing ROI25 control with unsharp masking and ROI40 ReLU with LeakyReLU.](figures_pub_v2/sullychen/sullychen.png)
+![Paired seeds comparing ROI25 control with unsharp masking and ROI40 ReLU with LeakyReLU.](figures_pub_v3/sullychen/sullychen.png)
 
-*Each line connects the two minimum validation MAEs for one seed. The left panel changes sharpening at a fixed 25% crop. The right changes the regressor activation at a fixed 40% crop. The horizontal scales differ. Filled points show the modified configuration. Error fell for two seeds with sharpening and three with LeakyReLU.* [Paired values](figures_pub_v2/evidence/paired.csv) · [Plot source](figures_pub_v2/sullychen/sullychen.tex) · [Vector PDF](figures_pub_v2/sullychen/sullychen.pdf)
+*Each line connects the two minimum validation MAEs for one seed. The left panel changes sharpening at a fixed 25% crop. The right changes the regressor activation at a fixed 40% crop. The vertical scales differ. Each condition reports the mean ± sample SD across four seeds. Error fell for two seeds with sharpening and three with LeakyReLU.* [Paired values](figures_pub_v3/evidence/paired.csv) · [Plot source](figures_pub_v3/sullychen/sullychen.tex) · [Vector PDF](figures_pub_v3/sullychen/sullychen.pdf)
 
 ## Self-recorded simulator experiments
 
@@ -68,9 +68,9 @@ Center-view transfer gave the lower validation error. Scratch training gave the 
 
 ## Public simulator data
 
-![Each track assigns 14 training, three validation and three test blocks before trimming and camera expansion.](figures_pub_v2/split/split.png)
+![Each track assigns 14 training, three validation and three test blocks before trimming and camera expansion.](figures_pub_v3/split/split.png)
 
-*Block assignment from the [public training notebook](../experiments/steer-train.ipynb). The same zero-based indices apply independently to both tracks. Each block loses 30 rows at each end before the 1 mph minimum speed filter.*
+*Block assignment from the [public training notebook](../experiments/steer-train.ipynb). The strips show block order schematically. The same zero-based indices apply independently to both tracks. Each block loses 30 rows at each end before the 1 mph minimum speed filter.*
 
 **Historical counts · NOT VERIFIED.** The table preserves the earlier report for comparison. Neither track’s public driving log nor an exported simulator split manifest is versioned. The CSVs in `outputs/` describe SullyChen. The notebook calls `numpy.array_split` on each track separately. [Public dataset](https://www.kaggle.com/datasets/zaynena/selfdriving-car-simulator)
 
@@ -84,9 +84,9 @@ Each training row yields a center, left and right image. The respective offsets 
 
 Recovery uses OpenCV affine translation on cached 200 × 66 RGB images with replicated borders. Only center views receive this transform. With probability 0.7, draw an integer displacement uniformly from −16 through 16 and add 0.01 times the displacement to the target. Flip independently with probability 0.5, negate the target on a flip, clip to [−1, 1] and normalize the image. The [synchronized example](figures/samples/recording.csv) comes from a separate recording.
 
-![Camera correction, center-image translation and reflection with the corresponding steering labels.](figures_pub_v2/recovery/recovery.png)
+![Camera correction, center-image translation and reflection with the corresponding steering labels.](figures_pub_v3/recovery/recovery.png)
 
-*An illustrative 14-pixel left shift changes −0.15 to −0.29. Reflection gives +0.29. Translation cannot model changes in perspective or occlusion.* [Verified labels](figures_pub_v2/evidence/recovery.csv)
+*An illustrative 14-pixel left shift changes −0.15 to −0.29. Reflection gives +0.29. Translation cannot model changes in perspective or occlusion.* [Verified labels](figures_pub_v3/evidence/recovery.csv)
 
 ## Public simulator results
 
@@ -101,11 +101,11 @@ The evaluator clips predictions to [−1, 1] before computing absolute errors. F
 
 For NVIDIA, the training cell seeds Python, NumPy and PyTorch with 42, scales the initial output weights by 0.01 and zeros the output bias. It uses Adam at 0.0001 and Smooth L1 (β = 0.1) for at most 30 epochs. It saves on strict improvement and stops after seven misses. Turn MAE at epoch 16 was 0.29166, lower than the selected epoch's 0.29761. The straight error fell from 0.13801 to 0.13067 at epoch 17, producing a lower balanced score.
 
-![Unsmoothed NVIDIA training loss and balanced validation MAE for all 24 epochs.](figures_pub_v2/training/training.png)
+![Unsmoothed NVIDIA training loss and overall, turn and balanced validation MAE for all 24 epochs.](figures_pub_v3/training/training.png)
 
 *The training loss continued to decline after the lowest balanced validation MAE at epoch 17. The saved state dictionary carries no independent epoch identifier.* [History](../simulator_experiments/nvidia_sobel_recovery/history.csv)
 
-![Four public configurations at their selected epochs, with separate overall, turn and balanced validation errors.](figures_pub_v2/validation/validation.png)
+![Four public configurations at their selected epochs, with separate overall, turn and balanced validation errors.](figures_pub_v3/validation/validation.png)
 
 *The lowest overall and balanced errors occur in the Custom Sobel run. The lowest turn error occurs with Custom Sobel and recovery. Training histories differ and a matched RGB PilotNet baseline is unavailable.*
 
@@ -121,29 +121,29 @@ The two archived public test evaluations cover earlier variants. Their ranking d
 
 ## Road segmentation and deployment
 
-![Two Mountain frames above their archived road masks and projected boundaries.](figures_pub_v2/segmentation/segmentation.png)
+![Two Mountain frames beside their archived road masks and projected boundaries.](figures_pub_v3/segmentation/segmentation.png)
 
-*Mountain frames 000430 and 000780, with archived estimates below. These historical overlays are neither ground truth nor runtime inputs. Green marks road candidates, yellow the estimated right boundary and cyan the inferred center.*
+*Mountain frames 000430 and 000780, with archived estimates on the right. These historical overlays are neither ground truth nor runtime inputs. Green marks road candidates, yellow the estimated right boundary and cyan the inferred center.*
 
 The historical approach combined color thresholds, morphology and connected components. At left the right edge follows the pavement, though the mask also covers part of the roadside. At right an obstacle occupies most of the frame and the edge estimate covers only a small region. A width prior cannot recover reliable geometry in every such view. This motivated dropping geometric steering correction. The historical module retains Lane Detection, fusion and Boundary Guard for inspection. The server uses only the clipped CNN prediction for steering. [Historical code](../src/dip/lane_detection.py) · [Deployment](../drive.py)
 
 The [saved examples](figures/samples/) illustrate Lake and Mountain conditions. The frames lack synchronized speed, intervention and lap records. Full-lap completion and success rates remain **NOT VERIFIED**.
 
-![The camera supplies the CNN. Steering magnitude determines the speed target, and measured speed enters the throttle controller.](figures_pub_v2/system/system.png)
+![The camera supplies the CNN. Steering magnitude determines the speed target, and measured speed enters the throttle controller.](figures_pub_v3/system/system.png)
 
 The [current controller](../drive.py) uses [eight speed knots](../README.md#system-overview). After the car reaches 2 mph, speed below 0.5 mph with throttle at least 0.95 for four seconds sets a warning flag. The flag clears when the condition ends. No automatic reversing or recovery follows.
 
 ## Network accounting
 
-![Fixed Sobel branch and RGB feed the encoder, followed by 1,152 flattened features and a linear output after three hidden dense layers.](figures_pub_v2/cnn/cnn.png)
+![Fixed Sobel branch and RGB feed the encoder, followed by 1,152 flattened features and a linear output after three hidden dense layers.](figures_pub_v3/cnn/cnn.png)
 
-*The [CPU trace](figures_pub_v2/evidence/model_architecture.tsv) records channels, height and width at each convolution. Parameter counts include biases.* [TikZ](figures_pub_v2/cnn/cnn.tex) · [PDF](figures_pub_v2/cnn/cnn.pdf)
+*The [CPU trace](figures_pub_v3/evidence/model_architecture.tsv) records channels, height and width at each convolution. The diagram scales plane width and height with the square roots of the corresponding dimensions. Parameter counts include biases.* [TikZ](figures_pub_v3/cnn/cnn.tex) · [PDF](figures_pub_v3/cnn/cnn.pdf)
 
 `SteeringCNNWithSobel` inherits the original forward path and prepends edge construction. `NvidiaSobelCNN` replaces the encoder and regressor while inheriting that edge operation. Grayscale weights are (0.299, 0.587, 0.114). Each 3 × 3 Sobel kernel is divided by four. Replicated padding preserves spatial size, and the Euclidean gradient norm is clipped to [0, 1]. The two kernels form a fixed, nonpersistent buffer. [Model source](../src/model.py)
 
-![Frame 011290, its retained crop and resized input, signed Sobel derivatives and the clipped magnitude.](figures_pub_v2/sobel/sobel.png)
+![Frame 011290, its retained crop and resized input, signed Sobel derivatives and the clipped magnitude.](figures_pub_v3/sobel/sobel.png)
 
-*Midgray represents zero for both derivatives. The magnitude plane uses black for zero. A forward hook verified the fourth channel against a separate reconstruction before 8-bit display quantization.* [Method and kernels](figures_pub_v2/evidence/audit.md) · [Float arrays](figures_pub_v2/evidence/planes.npz)
+*For signed derivatives, the display maps G to (G + 1)/2. Midgray represents zero. The magnitude plane uses black for zero. A forward hook verified the fourth channel against a separate reconstruction before 8-bit display quantization.* [Method and kernels](figures_pub_v3/evidence/audit.md) · [Float arrays](figures_pub_v3/evidence/planes.npz)
 
 | Operation | Output per image | Trainable parameters, including bias |
 |---|---:|---:|
@@ -170,17 +170,17 @@ Use the [PowerShell setup](../README.md#installation-and-usage) in the checkout 
 
 ### Publication figures
 
-The [figure manifest](figures_pub_v2/figure_manifest.md) links each editable TeX master, PDF, SVG and PNG to its source data. The [design review](figures_pub_v2/design_review.md) records checks at 89, 160 and 182 mm and in grayscale. [View the 160 mm proof](figures_pub_v2/qa/contact_160mm.png).
+The [figure manifest](figures_pub_v3/figure_manifest.md) links each editable TeX master, PDF, SVG and PNG to its source data. The [design review](figures_pub_v3/qa/review.md) records checks at 89, 160 and 180 mm and in grayscale. [View the 160 mm proof](figures_pub_v3/qa/contact_160mm.png).
 
 From the repository root, use PowerShell 7 with Python, PyTorch, OpenCV, NumPy, Tectonic, Node.js and npm on PATH. The first build downloads TeX dependencies and the MuPDF converter.
 
 ```powershell
-pwsh -NoProfile -File docs/figures_pub_v2/build.ps1
+pwsh -NoProfile -File docs/figures_pub_v3/build.ps1
 ```
 
-The verifier checks the deployed checkpoint, extracts recorded metrics and prepares image planes without starting training or the simulator. TikZ and PGFPlots compose the figures. The build exports 400 dpi PNGs and SVGs with outlined text. Edit the TeX files to change labels. See [reproduction details](figures_pub_v2/figure_manifest.md#reproduce).
+The verifier checks the deployed checkpoint, extracts recorded metrics and prepares image planes without starting training or the simulator. TikZ and PGFPlots compose the figures. The build exports 400 dpi PNGs and SVGs with outlined text. Edit the TeX files to change labels. See [reproduction details](figures_pub_v3/figure_manifest.md#reproduce).
 
-Earlier versions remain available in the [original figures](figures/), [PlotNeuralNet generator](figures/nvidia_sobel_cnn.py), [original TikZ](figures/nvidia_sobel_cnn.tex), [empirical renderer](../scripts/research_figures.py) and [previous publication set](figures_pub/figure_manifest.md). The [architecture history](figures_pub_v2/cnn_history_audit.md) explains the changes.
+Earlier versions remain available in the [original figures](figures/), [PlotNeuralNet generator](figures/nvidia_sobel_cnn.py), [original TikZ](figures/nvidia_sobel_cnn.tex), [empirical renderer](../scripts/research_figures.py) and [previous publication set](figures_pub/figure_manifest.md). The [v2 figures](figures_pub_v2/figure_manifest.md) remain available for comparison. The [architecture history](figures_pub_v2/cnn_history_audit.md) explains the changes.
 
 ### Training records
 

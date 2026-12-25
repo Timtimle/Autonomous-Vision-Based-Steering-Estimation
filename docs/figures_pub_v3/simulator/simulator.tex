@@ -1,0 +1,10 @@
+\documentclass[border=1.7mm]{standalone}
+\input{../style.tex}
+
+\begin{document}
+\begin{tikzpicture}[x=1mm,y=1mm]
+\foreach \x/\y/\file/\letter/\track in {39/47/031970/a/Lake,119/47/033850/b/Lake,39/0/011290/c/Mountain,119/0/022570/d/Mountain}{
+\sample{\x}{\y}{78}{\file}
+\node[anchor=west] at (\x-39,\y-23.1){\textbf{(\letter)}\enspace \track\ Track};}
+\end{tikzpicture}
+\end{document}

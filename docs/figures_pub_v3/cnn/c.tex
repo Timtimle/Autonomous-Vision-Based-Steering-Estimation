@@ -1,0 +1,43 @@
+\documentclass[border=1.7mm]{standalone}
+\input{../style.tex}
+
+\begin{document}
+\begin{tikzpicture}[x=1mm,y=1mm]
+\node[tag] at (0,11){Outside model};
+\node[anchor=west] at (30,11){Crop, resize, RGB / 255};
+\draw[ruleline] (0,6)--(75,6);
+\ev{12}{-1}{24}{rgb}
+\node at (12,-8){$3\times66\times200$};
+\draw[flow] (25,-1)--(59,-1) node[midway,above=1mm]{RGB};
+\fill (29,-1) circle(.55);
+\node at (67,-1){Concat};
+\draw[flow] (75,-1)--(81,-1);
+\node[font=\bfseries,text=cool] at (13,-16){Fixed Sobel};
+\draw[link,cool] (29,-1)--(29,-13)--(40,-13)--(40,-17);
+\ev{40}{-21}{21}{gray}
+\node[anchor=east] at (27,-21){Gray};
+\foreach \x/\id/\d in {20/gx/x,60/gy/y}{
+\draw[link,cool] (40,-25)--(40,-28)--(\x,-28)--(\x,-32);
+\ev{\x}{-36}{21}{\id}
+\node at (\x,-43){$G_\d$};
+\draw[link,cool] (\x,-46)--(\x,-50)--(40,-50)--(40,-54);}
+\ev{40}{-58}{21}{edge}
+\node[anchor=east] at (27,-58){Magnitude $E$};
+\draw[flow,cool] (52,-58)--(74,-58)--(74,-9)--(67,-9)--(67,-4);
+\node[tag] at (82,11){NvidiaSobelCNN};
+\node[anchor=east] at (162,11){252,819 trainable};
+\draw[ruleline] (82,6)--(162,6);
+\foreach \i/\c/\h/\w/\name in {0/4/66/200/{RGB + $E$},1/24/31/98/Conv1,2/36/14/47/Conv2,3/48/5/22/Conv3,4/64/3/20/Conv4,5/64/1/18/Conv5}{
+\pgfmathsetmacro{\yy}{-1-10*\i}
+\node at (90,\yy){\name};
+\ifnum\i>0 \draw[link] (90,\yy+7.5)--(90,\yy+2.5);\fi
+\filldraw[draw=cool,fill=cool!18] ({112-0.84*sqrt(\w)},{\yy-.42*sqrt(\h)}) rectangle ({112+0.84*sqrt(\w)},{\yy+.42*sqrt(\h)});
+\node at (138,\yy){$\c\times\h\times\w$};}
+\node at (157,-21){$5\times5$\\$s=2$};
+\node at (157,-46){$3\times3$\\$s=1$};
+\draw[ruleline] (150,-7)--(150,-35) (150,-38)--(150,-54);
+\node at (122,-59){Valid convolutions + ELU};
+\draw[ruleline] (0,-66)--(162,-66);
+\node at (81,-73){\textbf{Regression}\quad Flatten 1152 $\longrightarrow$ FC 100 $\longrightarrow$ FC 50 $\longrightarrow$ FC 10 $\longrightarrow$ Linear 1 \quad steering};
+\end{tikzpicture}
+\end{document}

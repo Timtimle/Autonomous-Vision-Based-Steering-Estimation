@@ -1,0 +1,30 @@
+\documentclass[border=1.7mm]{standalone}
+\input{../style.tex}
+\input{../plots.tex}
+\begin{document}
+\begin{tikzpicture}[x=1mm,y=1mm]
+\pgfplotsset{pairs/.style={width=50mm,height=47mm,xmin=-.09,xmax=1.09,xtick={0,1},ymajorgrids,anchor=south west,
+yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=1},axis y line*=left}}
+\newcommand{\slopes}[1]{
+\addplot[cool,mark=*,line width=.95pt] table[x=condition,y=s42,col sep=comma]{../evidence/#1.csv};
+\addplot[ink,mark=square*,dashed,line width=.8pt] table[x=condition,y=s123,col sep=comma]{../evidence/#1.csv};
+\addplot[warm,mark=triangle*,line width=.8pt] table[x=condition,y=s2026,col sep=comma]{../evidence/#1.csv};
+\addplot[quiet,mark=diamond*,densely dotted,line width=1pt] table[x=condition,y=s3407,col sep=comma]{../evidence/#1.csv};}
+\node[anchor=east] at (17,63.9){Seed};
+\node[tag] at (-7,54){(a) Sharpening, 25\% crop};
+\node[tag] at (76,54){(b) Activation, 40\% crop};
+\begin{axis}[pairs,at={(0,0)},ymin=10,ymax=10.9,ytick={10,10.2,10.4,10.6,10.8},xticklabels={Control,Unsharp},ylabel=Validation MAE,ylabel style={yshift=1.6mm},
+legend style={draw=none,at={(1.32,1.36)},anchor=center,legend columns=4,column sep=3mm}]
+\slopes{crop25}
+\legend{42,123,2026,3407}
+\end{axis}
+\begin{axis}[pairs,at={(83mm,0)},ymin=9,ymax=13.3,ytick={9,10,11,12,13},xticklabels={ReLU,Leaky ReLU}]
+\slopes{crop40}
+\end{axis}
+\pgfplotstableread[col sep=comma]{../evidence/summary.csv}\stats
+\foreach \i/\x in {0/3.8,1/46.2,2/86.8,3/129.2}{
+\pgfplotstablegetelem{\i}{mean}\of\stats\edef\avg{\pgfplotsretval}
+\pgfplotstablegetelem{\i}{sd}\of\stats\edef\spread{\pgfplotsretval}
+\node at (\x,-10){$\pgfmathprintnumber[fixed,precision=2,fixed zerofill]{\avg}\pm\pgfmathprintnumber[fixed,precision=2,fixed zerofill]{\spread}$};}
+\end{tikzpicture}
+\end{document}

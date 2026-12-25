@@ -1,0 +1,29 @@
+\documentclass[border=1.7mm]{standalone}
+\input{../style.tex}
+\input{../plots.tex}
+\begin{document}
+\begin{tikzpicture}[x=1mm,y=1mm]
+\pgfplotstableread[col sep=comma]{../evidence/validation.csv}\runs
+\node[tag] at (-46,54){Configuration};
+\node[tag] at (0,54){Validation MAE};
+\begin{axis}[at={(0,0)},anchor=south west,width=59mm,height=48mm,
+xmin=.18,xmax=.32,xtick={.18,.21,.24,.27,.30},ymin=.5,ymax=4.5,y dir=reverse,
+ytick=\empty,axis y line=none,xmajorgrids,xticklabel style={/pgf/number format/fixed zerofill,/pgf/number format/precision=2}]
+\draw[ruleline] (axis cs:.18,1.5)--(axis cs:.32,1.5)
+(axis cs:.18,2.5)--(axis cs:.32,2.5) (axis cs:.18,3.5)--(axis cs:.32,3.5);
+\addplot[only marks,mark=*,mark size=2.2pt,ink] table[x=mae,y=row]{\runs};
+\addplot[only marks,mark=triangle*,mark size=2.7pt,warm] table[x=turn,y=row]{\runs};
+\addplot[only marks,mark=square*,mark size=2pt,cool] table[x=balanced,y=row]{\runs};
+\end{axis}
+\foreach \i/\title in {1/{Custom RGB},2/{Custom + Sobel},3/{Custom + Sobel + recovery},4/{NVIDIA + Sobel + recovery}}{
+\node[anchor=west] at (-46,54-12*\i){\title};}
+\foreach \x/\lab/\field/\best in {70/Overall/mae/1,88/Turn/turn/2,106/Balanced/balanced/1}{
+\node[font=\bfseries] at (\x,51){\lab};
+\foreach \i in {0,...,3}{
+\pgfplotstablegetelem{\i}{\field}\of\runs\edef\valueMAE{\pgfplotsretval}
+\node at (\x,42-12*\i){\ifnum\i=\best\bfseries\fi\pgfmathprintnumber[fixed,precision=5,fixed zerofill,assume math mode=true]{\valueMAE}};}}
+\fill (70,56) circle(.8);
+\fill[warm] (87,55.2)--(89,55.2)--(88,57)--cycle;
+\fill[cool] (105.2,55.2) rectangle (106.8,56.8);
+\end{tikzpicture}
+\end{document}

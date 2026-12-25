@@ -1,0 +1,8 @@
+qa/.build/
+*.log
+*.aux
+*.xdv
+qa/*.pdf
+cnn/a.pdf
+cnn/c.pdf
+!evidence/planes.npz

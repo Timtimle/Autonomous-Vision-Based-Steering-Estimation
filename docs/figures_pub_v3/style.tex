@@ -1,0 +1,21 @@
+\usepackage{amsmath,graphicx,tikz,fontspec}
+\usetikzlibrary{arrows.meta,calc,decorations.pathreplacing}
+\setsansfont{texgyreheros-regular.otf}[BoldFont=texgyreheros-bold.otf]
+\renewcommand\familydefault{\sfdefault}
+\definecolor{ink}{HTML}{19232B}
+\definecolor{quiet}{HTML}{465460}
+\definecolor{cool}{HTML}{006A79}
+\definecolor{warm}{HTML}{A54615}
+\definecolor{hair}{HTML}{ACB8BE}
+\newcommand{\sm}{\fontsize{8}{9.6}\selectfont}
+\newcommand{\reg}{\fontsize{9.5}{11.2}\selectfont}
+\newcommand{\hd}{\fontsize{10}{12}\selectfont\bfseries}
+\AtBeginDocument{\color{ink}\reg}
+\tikzset{every node/.style={inner sep=0pt,outer sep=0pt,align=center},
+ flow/.style={-{Stealth[length=1.9mm,width=1.45mm]},line width=.7pt},
+ link/.style={-{Stealth[length=1.55mm,width=1.15mm]},line width=.48pt},
+ ruleline/.style={hair,line width=.4pt},
+ tag/.style={font=\hd,anchor=west}}
+\newcommand{\photo}[4]{\node at (#1,#2){\includegraphics[width=#3mm]{#4}};}
+\newcommand{\ev}[4]{\photo{#1}{#2}{#3}{../evidence/#4.png}}
+\newcommand{\sample}[4]{\photo{#1}{#2}{#3}{../../figures/samples/#4.jpg}}

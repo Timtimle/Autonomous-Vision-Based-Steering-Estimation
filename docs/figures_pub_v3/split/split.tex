@@ -1,0 +1,33 @@
+\documentclass[border=1.7mm]{standalone}
+\input{../style.tex}
+
+\begin{document}
+\begin{tikzpicture}[x=1mm,y=1mm]
+\node[tag] at (0,12){Recording order};
+\draw[link] (32,12)--(74,12);
+\fill[hair!28] (82,10) rectangle (88,14);
+\node at (94,12){Train};
+\node[font=\bfseries,text=cool] at (117,12){V\enspace Validation};
+\node[font=\bfseries] at (146,12){T\enspace Test};
+\foreach \i in {0,...,19}{
+\pgfmathsetmacro{\xx}{23+7*\i}
+\node[font=\sm] at (\xx,5){\i};
+\foreach \y in {0,-8}{
+\filldraw[fill=hair!28,draw=white] (\xx-3.5,\y-3) rectangle (\xx+3.5,\y+3);}}
+\foreach \y/\track in {0/Lake,-8/Mountain}{
+\node[anchor=west] at (0,\y){\track};
+\foreach \i/\lab/\shade in {3/V/cool,10/V/cool,17/V/cool,5/T/ink,12/T/ink,19/T/ink}{
+\fill[\shade] (19.5+7*\i,\y-3) rectangle (26.5+7*\i,\y+3);
+\node[text=white,font=\bfseries] at (23+7*\i,\y){\lab};}}
+\draw[decorate,decoration={brace,mirror,amplitude=1.3mm}] (19.5,-13)--(159.5,-13);
+\node at (89.5,-19){Trim 30 rows at each block end \quad$\to$\quad Retain speed $\ge 1$};
+\draw[ruleline] (0,-25)--(160,-25);
+\node[tag] at (0,-31){One retained row};
+\node[tag] at (78,-31){Camera views};
+\foreach \y/\txt/\views/\count in {-40/Training/{Left $+$ Centre $+$ Right}/3,-51/{Validation or test}/Centre/1}{
+\node[anchor=west] at (0,\y){\txt};
+\draw[flow] (40,\y)--(62,\y);
+\node at (90,\y){\views};
+\node[anchor=west] at (131,\y){\ifnum\count=3 3 views\else 1 view\fi};}
+\end{tikzpicture}
+\end{document}

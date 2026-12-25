@@ -1,0 +1,54 @@
+\documentclass[border=1.7mm]{standalone}
+\input{../style.tex}
+
+\begin{document}
+\begin{tikzpicture}[x=1mm,y=1mm]
+\node[tag] at (0,20){Outside model};
+\ev{40}{20}{20}{frame}
+\draw[flow] (52,20)--(60,20);
+\node at (111,20){Remove top 25\% \quad$\to$\quad Resize $200\times66$ \quad$\to$\quad RGB / 255};
+\draw[ruleline] (0,13)--(162,13);
+\node[tag] at (0,8){Inside model · Fixed Sobel};
+\ev{12}{-1}{24}{rgb}
+\node at (12,-8){$3\times66\times200$};
+\draw[flow] (25,-1)--(59,-1) node[midway,above=1mm]{RGB};
+\fill (29,-1) circle(.55);
+\node at (67,-1){Concat};
+\draw[flow] (75,-1)--(80,-1);
+\node[font=\bfseries,text=cool] at (13,-16){Grayscale};
+\draw[link,cool] (29,-1)--(29,-13)--(40,-13)--(40,-17);
+\ev{40}{-21}{21}{gray}
+\node[anchor=east] at (27,-21){$Y$};
+\foreach \x/\id/\d in {20/gx/x,60/gy/y}{
+\draw[link,cool] (40,-25)--(40,-28)--(\x,-28)--(\x,-32);
+\ev{\x}{-36}{21}{\id}
+\node at (\x,-43){$G_\d$};
+\draw[link,cool] (\x,-46)--(\x,-50)--(40,-50)--(40,-54);}
+\ev{40}{-58}{21}{edge}
+\node[anchor=east] at (27,-58){Clipped norm $E$};
+\draw[flow,cool] (52,-58)--(74,-58)--(74,-9)--(67,-9)--(67,-4);
+\node[tag] at (82,8){NvidiaSobelCNN};
+\node[anchor=east] at (162,8){252,819 trainable};
+\draw[ruleline] (82,4)--(162,4);
+\foreach \i/\c/\h/\w/\name in {0/4/66/200/{$[R,G,B,E]$},1/24/31/98/Conv1,2/36/14/47/Conv2,3/48/5/22/Conv3,4/64/3/20/Conv4,5/64/1/18/Conv5}{
+\pgfmathsetmacro{\yy}{-1-10*\i}
+\node at (90,\yy){\name};
+\ifnum\i>0 \draw[link] (90,\yy+7.5)--(90,\yy+2.5);\fi
+\filldraw[draw=cool,fill=cool!18] ({112-0.78*sqrt(\w)},{\yy-.42*sqrt(\h)}) rectangle ({112+0.78*sqrt(\w)},{\yy+.42*sqrt(\h)});
+\node at (138,\yy){$\c\times\h\times\w$};}
+\node at (157,-21){$5\times5$\\$s=2$};
+\node at (157,-46){$3\times3$\\$s=1$};
+\draw[ruleline] (150,-7)--(150,-35) (150,-38)--(150,-54);
+\node at (135,-59){Valid convolutions + ELU};
+\draw[flow] (90,-54)--(90,-64)--(45,-64)--(45,-70);
+\node[tag] at (0,-73){Regression};
+\node at (45,-73){Flatten 1152};
+\draw[flow] (57,-73)--(63,-73);
+\node at (85,-73){FC 100 $\to$ FC 50 $\to$ FC 10};
+\draw[flow] (107,-73)--(113,-73);
+\node at (122,-73){Linear 1};
+\draw[flow] (131,-73)--(141,-73);
+\node[anchor=east,font=\bfseries] at (161,-73){Steering};
+\node[font=\sm,text=quiet] at (85,-78){ELU after each hidden layer};
+\end{tikzpicture}
+\end{document}
